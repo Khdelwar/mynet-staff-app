@@ -804,6 +804,7 @@ class _SellScreenState extends ConsumerState<_SellScreen> {
   final _price = TextEditingController();
   final _qty = TextEditingController(text: '1');
   final _note = TextEditingController();
+  final _txn = TextEditingController();
   String _payment = 'cash';
   String? _method;
   ({int id, String label})? _client;
@@ -822,6 +823,11 @@ class _SellScreenState extends ConsumerState<_SellScreen> {
           .showSnackBar(SnackBar(content: Text(l.workFillAll)));
       return;
     }
+    if (_payment == 'digital' && _txn.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.collectionEnterTxn)));
+      return;
+    }
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -832,6 +838,7 @@ class _SellScreenState extends ConsumerState<_SellScreen> {
             price: price,
             payment: _payment,
             paymentMethod: _payment == 'digital' ? _method : null,
+            txnId: _payment == 'digital' ? _txn.text : null,
             quantity: widget.product.isPart
                 ? num.tryParse(_qty.text.trim()) ?? 1
                 : null,
@@ -911,6 +918,13 @@ class _SellScreenState extends ConsumerState<_SellScreen> {
                   DropdownMenuItem(value: m, child: Text(_paymentLabel(l, m))),
               ],
               onChanged: (v) => setState(() => _method = v),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('sell-txn'),
+              controller: _txn,
+              autocorrect: false,
+              decoration: InputDecoration(labelText: l.collectionTxn),
             ),
           ],
           SwitchListTile(
@@ -1083,15 +1097,31 @@ class RechargeScreen extends ConsumerStatefulWidget {
 }
 
 class _RechargeScreenState extends ConsumerState<RechargeScreen> {
+  /// Ways to pay without a TrxID; the ERP refuses any other method without one.
+  static const _noTxn = {'cash', 'credit_due'};
+
   int _months = 1;
   String? _method;
+  final _txn = TextEditingController();
   String _key = newRequestKey();
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _txn.dispose();
+    super.dispose();
+  }
 
   Future<void> _recharge(RechargeQuote q) async {
     final l = AppLocalizations.of(context);
     final method = _method;
     if (method == null) return;
+    final needsTxn = !_noTxn.contains(method);
+    if (needsTxn && _txn.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.collectionEnterTxn)));
+      return;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
@@ -1120,6 +1150,7 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
             months: _months,
             method: method,
             requestKey: _key,
+            txnId: needsTxn ? _txn.text : null,
           );
       messenger.showSnackBar(
         SnackBar(content: Text(l.workRechargeDone(expiry ?? '—'))),
@@ -1191,6 +1222,15 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
                 ],
                 onChanged: (v) => setState(() => _method = v),
               ),
+              if (_method != null && !_noTxn.contains(_method)) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('recharge-txn'),
+                  controller: _txn,
+                  autocorrect: false,
+                  decoration: InputDecoration(labelText: l.collectionTxn),
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton(
                 key: const ValueKey('recharge-save'),
