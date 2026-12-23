@@ -304,7 +304,7 @@ void main() {
           'wallet_balance': 1000,
           'wallet_after': 550,
           'methods': [
-            {'id': 'reseller_wallet', 'label': 'Wallet'},
+            {'id': 'cash', 'label': 'Cash'},
           ],
           'pending': false,
         },
@@ -336,8 +336,120 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(body!['months'], 1);
-    expect(body!['method'], 'reseller_wallet');
+    expect(body!['method'], 'cash');
+    expect(body!.containsKey('txn_id'), isFalse);
     expect((body!['request_key'] as String).isNotEmpty, isTrue);
+  });
+
+  testWidgets('a digital sale asks for the TrxID and sends it', (tester) async {
+    final sales = <Map>[];
+    final erp = FakeErp({
+      'GET /me': (_) => (200, _me(['inventory.sell'])),
+      'GET /sales': (_) => (
+        200,
+        {
+          'awaiting_client': [],
+          'recent': [],
+          'digital_methods': ['bkash'],
+        },
+      ),
+      'POST /sales/scan': (_) => (
+        200,
+        {
+          'found': {'kind': 'item', 'id': 3, 'code': 'ONU-1', 'name': 'ONU X'},
+        },
+      ),
+      'POST /sales': (o) {
+        sales.add(o.data as Map);
+        return (
+          201,
+          {
+            'sale': {'id': 1, 'status': 'awaiting_client'},
+          },
+        );
+      },
+    });
+    await _pump(tester, erp, const SalesScreen());
+
+    await tester.tap(find.byKey(const ValueKey('new-sale')));
+    await tester.pumpAndSettle();
+    await _answer(tester, 'ONU-1');
+    expect(find.byKey(const ValueKey('sell-txn')), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('sell-price')), '2200');
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<String>),
+        matching: find.text('Digital'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('bKash').last);
+    await tester.pumpAndSettle();
+
+    // Without the TrxID nothing is sent.
+    await tester.tap(find.byKey(const ValueKey('sell-save')));
+    await tester.pumpAndSettle();
+    expect(sales, isEmpty);
+    expect(find.text('Enter the TrxID.'), findsOne);
+
+    await tester.enterText(find.byKey(const ValueKey('sell-txn')), ' TRX9 ');
+    await tester.tap(find.byKey(const ValueKey('sell-save')));
+    await tester.pumpAndSettle();
+    expect(sales.single['payment'], 'digital');
+    expect(sales.single['payment_method'], 'bkash');
+    expect(sales.single['txn_id'], 'TRX9');
+  });
+
+  testWidgets('a bKash recharge asks for the TrxID and sends it', (
+    tester,
+  ) async {
+    final sent = <Map>[];
+    final erp = FakeErp({
+      'GET /me': (_) => (200, _me(['clients.recharge'])),
+      'GET /clients/9/recharge-quote': (_) => (
+        200,
+        {
+          'months': 1,
+          'amount': 600,
+          'pay_total': 600,
+          'methods': [
+            {'id': 'bkash', 'label': 'bKash'},
+          ],
+        },
+      ),
+      'POST /clients/9/recharge': (o) {
+        sent.add(o.data as Map);
+        return (
+          201,
+          {
+            'client': {'id': 9, 'expiry_date': '2027-01-24'},
+          },
+        );
+      },
+    });
+    await _pump(
+      tester,
+      erp,
+      const RechargeScreen(clientId: 9, clientName: 'Karim'),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('recharge-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('recharge-confirm')), findsNothing);
+    expect(find.text('Enter the TrxID.'), findsOne);
+
+    await tester.enterText(find.byKey(const ValueKey('recharge-txn')), 'BK77');
+    await tester.tap(find.byKey(const ValueKey('recharge-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recharge-confirm')));
+    await tester.pumpAndSettle();
+    expect(sent.single['method'], 'bkash');
+    expect(sent.single['txn_id'], 'BK77');
   });
 
   testWidgets('an expense goes with its receipt photo', (tester) async {

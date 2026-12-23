@@ -121,6 +121,11 @@ class StaffApi {
     }
   }
 
+  static String? _trimmed(String? value) {
+    final text = value?.trim() ?? '';
+    return text.isEmpty ? null : text;
+  }
+
   Map<String, List<String>> _fieldErrors(Object? raw) {
     if (raw is! Map) return const {};
     final out = <String, List<String>>{};
@@ -811,13 +816,15 @@ class StaffApi {
     return ScannedProduct.fromJson(res.data);
   }
 
-  /// Either [clientId] or [newConnection]. The ERP refuses a price below cost.
+  /// Either [clientId] or [newConnection]. The ERP refuses a price below cost,
+  /// and a digital sale without its [txnId].
   Future<SaleItem> sell({
     required String code,
     required num price,
     required String payment,
     required String requestKey,
     String? paymentMethod,
+    String? txnId,
     num? quantity,
     int? clientId,
     bool newConnection = false,
@@ -831,6 +838,7 @@ class StaffApi {
         'price': price,
         'payment': payment,
         'payment_method': ?paymentMethod,
+        'txn_id': ?_trimmed(txnId),
         'quantity': ?quantity,
         if (newConnection) 'new_connection': true else 'client_id': clientId,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
@@ -871,12 +879,14 @@ class StaffApi {
     return RechargeQuote.fromJson(res.data);
   }
 
-  /// Returns the client's new expiry date. The same [requestKey] twice recharges once.
+  /// Returns the client's new expiry date. The same [requestKey] twice recharges
+  /// once. A gateway method (bKash, Nagad, …) needs its [txnId].
   Future<String?> recharge(
     int clientId, {
     required int months,
     required String method,
     required String requestKey,
+    String? txnId,
     String? remarks,
   }) async {
     final res = await _send(
@@ -886,6 +896,7 @@ class StaffApi {
         'months': months,
         'method': method,
         'request_key': requestKey,
+        'txn_id': ?_trimmed(txnId),
         if (remarks != null && remarks.trim().isNotEmpty)
           'remarks': remarks.trim(),
       },
