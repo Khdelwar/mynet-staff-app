@@ -759,5 +759,18 @@
   "fundYouAsked": "You asked {name} for ৳{amount}",
   "@fundYouAsked": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
   "fundYouSent": "You sent ৳{amount} to {name}",
-  "@fundYouSent": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}}
+  "@fundYouSent": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
+  "homeField": "Field work",
+  "homeMoney": "Money",
+  "homeCustomers": "Customers",
+  "homeNetwork": "Network and stock",
+  "homeOffice": "Office",
+  "ticketLine": "Line details",
+  "clientActive": "Active",
+  "clientExpired": "Expired",
+  "clientPartialPaid": "Partly paid",
+  "clientDisabled": "Disabled",
+  "clientGraced": "Extra time",
+  "clientLeft": "Left",
+  "clientPending": "Pending"
 }

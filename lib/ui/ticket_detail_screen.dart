@@ -15,6 +15,7 @@ import '../state/providers.dart';
 import 'common.dart';
 import 'note_photo.dart';
 import 'ticket_labels.dart';
+import 'tickets_screen.dart';
 import 'work_screens.dart';
 
 class TicketDetailScreen extends ConsumerStatefulWidget {
@@ -412,34 +413,34 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
-                  if (ticket.overdue)
-                    MessageBanner(l.overdue, tone: BannerTone.warning),
-                  SectionCard(
-                    children: [
-                      InfoRow(l.ticketStatus, statusLabel(l, ticket.status)),
-                      InfoRow(
-                        l.pushPriority,
-                        priorityLabel(l, ticket.priority),
-                      ),
-                      if (roleLabel(l, ticket.role).isNotEmpty)
-                        InfoRow(l.roles, roleLabel(l, ticket.role)),
-                      if (ticket.assignee != null)
-                        InfoRow(l.roleMain, ticket.assignee!.name),
-                      if (ticket.finishDistanceM != null)
-                        InfoRow(
-                          l.ticketFinishDistance,
-                          l.ticketMeters(ticket.finishDistanceM!),
-                        ),
-                      if (ticket.finishAwayReason != null)
-                        InfoRow(l.ticketAwayTitle, ticket.finishAwayReason),
-                    ],
-                  ),
+                  TicketBadges(ticket: ticket),
+                  const SizedBox(height: 14),
+                  if (ticket.client != null) _clientCard(l, ticket),
                   if (ticket.description != null)
                     SectionCard(
                       title: l.ticketDescription,
                       children: [Text(ticket.description!)],
                     ),
-                  if (ticket.client != null) _clientCard(l, ticket),
+                  if (ticket.can.updateStatus &&
+                      ticket.nextStatuses.isNotEmpty)
+                    _statusButtons(l, ticket),
+                  if (ticket.client != null) _lineCard(l, ticket),
+                  if (ticket.assignee != null ||
+                      ticket.finishDistanceM != null ||
+                      ticket.finishAwayReason != null)
+                    SectionCard(
+                      children: [
+                        if (ticket.assignee != null)
+                          InfoRow(l.roleMain, ticket.assignee!.name),
+                        if (ticket.finishDistanceM != null)
+                          InfoRow(
+                            l.ticketFinishDistance,
+                            l.ticketMeters(ticket.finishDistanceM!),
+                          ),
+                        if (ticket.finishAwayReason != null)
+                          InfoRow(l.ticketAwayTitle, ticket.finishAwayReason),
+                      ],
+                    ),
                   // STF-03b: parts used and a new line's install details.
                   if (ticket.can.useMaterials || ticket.can.scanItems)
                     ListTile(
@@ -473,21 +474,6 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                         );
                         if (done == true) await _load();
                       },
-                    ),
-                  if (ticket.can.updateStatus)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final status in ticket.nextStatuses)
-                          FilledButton(
-                            key: ValueKey('status-$status'),
-                            onPressed: _busy
-                                ? null
-                                : () => _changeStatus(status),
-                            child: Text(statusLabel(l, status)),
-                          ),
-                      ],
                     ),
                   const SizedBox(height: 12),
                   Text(
@@ -543,14 +529,79 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
     );
   }
 
+  /// The next steps: the first is the usual one, so it is the filled button.
+  Widget _statusButtons(AppLocalizations l, TicketDetail ticket) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (i, status) in ticket.nextStatuses.indexed)
+          if (i == 0)
+            FilledButton(
+              key: ValueKey('status-$status'),
+              onPressed: _busy ? null : () => _changeStatus(status),
+              child: Text(statusLabel(l, status)),
+            )
+          else
+            OutlinedButton(
+              key: ValueKey('status-$status'),
+              onPressed: _busy ? null : () => _changeStatus(status),
+              child: Text(statusLabel(l, status)),
+            ),
+      ],
+    ),
+  );
+
+  /// Who and where, with call and map one tap away.
   Widget _clientCard(AppLocalizations l, TicketDetail ticket) {
+    final client = ticket.client!;
+    final text = Theme.of(context).textTheme;
+    return SectionCard(
+      children: [
+        Text(client.name ?? l.featureClients, style: text.titleMedium),
+        if (client.code != null) Text(client.code!, style: text.bodySmall),
+        if (client.address != null) ...[
+          const SizedBox(height: 6),
+          Text(client.address!, style: text.bodyMedium),
+        ],
+        if (client.phone != null || client.location != null) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (client.phone != null)
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const ValueKey('call-client'),
+                    onPressed: () => _call(client.phone!),
+                    icon: const Icon(Icons.call),
+                    label: Text(l.ticketCall),
+                  ),
+                ),
+              if (client.phone != null && client.location != null)
+                const SizedBox(width: 8),
+              if (client.location != null)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('open-map'),
+                    onPressed: () => _map(client.location!),
+                    icon: const Icon(Icons.map_outlined),
+                    label: Text(l.ticketMap),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _lineCard(AppLocalizations l, TicketDetail ticket) {
     final client = ticket.client!;
     final onu = client.onu;
     return SectionCard(
-      title: client.name ?? l.featureClients,
+      title: l.ticketLine,
       children: [
-        InfoRow(l.clientCode, client.code),
-        InfoRow(l.clientAddress, client.address),
         InfoRow(l.clientPppoe, client.pppoeUsername),
         if (onu != null) ...[
           InfoRow(l.onuSn, onu.sn),
@@ -565,41 +616,29 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
           InfoRow(l.ticketDbmLevel, _dbm!.level),
           if (_dbm!.message != null) Text(_dbm!.message!),
         ],
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (client.phone != null)
-              OutlinedButton.icon(
-                key: const ValueKey('call-client'),
-                onPressed: () => _call(client.phone!),
-                icon: const Icon(Icons.call),
-                label: Text(l.ticketCall),
-              ),
-            if (client.location != null)
-              OutlinedButton.icon(
-                key: const ValueKey('open-map'),
-                onPressed: () => _map(client.location!),
-                icon: const Icon(Icons.map_outlined),
-                label: Text(l.ticketMap),
-              ),
-            if (ticket.can.setLocation)
-              OutlinedButton.icon(
-                key: const ValueKey('save-location'),
-                onPressed: _busy ? null : _saveLocation,
-                icon: const Icon(Icons.place_outlined),
-                label: Text(l.ticketLocation),
-              ),
-            if (ticket.can.checkDbm)
-              OutlinedButton.icon(
-                key: const ValueKey('check-dbm'),
-                onPressed: _busy ? null : _checkDbm,
-                icon: const Icon(Icons.network_check),
-                label: Text(l.ticketDbm),
-              ),
-          ],
-        ),
+        if (ticket.can.setLocation || ticket.can.checkDbm) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (ticket.can.checkDbm)
+                OutlinedButton.icon(
+                  key: const ValueKey('check-dbm'),
+                  onPressed: _busy ? null : _checkDbm,
+                  icon: const Icon(Icons.network_check),
+                  label: Text(l.ticketDbm),
+                ),
+              if (ticket.can.setLocation)
+                OutlinedButton.icon(
+                  key: const ValueKey('save-location'),
+                  onPressed: _busy ? null : _saveLocation,
+                  icon: const Icon(Icons.place_outlined),
+                  label: Text(l.ticketLocation),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -612,7 +651,10 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(comment.author ?? '—'),
+            Text(
+              comment.author ?? '—',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 4),
             Text(comment.body),
             for (final photo in comment.photos)

@@ -1684,4 +1684,43 @@ class AppLocalizationsBn extends AppLocalizations {
   String fundYouSent(String amount, String name) {
     return 'আপনি $name-কে ৳$amount পাঠিয়েছেন';
   }
+
+  @override
+  String get homeField => 'মাঠের কাজ';
+
+  @override
+  String get homeMoney => 'টাকা ও বিল';
+
+  @override
+  String get homeCustomers => 'গ্রাহক';
+
+  @override
+  String get homeNetwork => 'নেটওয়ার্ক ও স্টক';
+
+  @override
+  String get homeOffice => 'অফিস';
+
+  @override
+  String get ticketLine => 'লাইনের তথ্য';
+
+  @override
+  String get clientActive => 'চালু';
+
+  @override
+  String get clientExpired => 'মেয়াদ শেষ';
+
+  @override
+  String get clientPartialPaid => 'আংশিক দেওয়া';
+
+  @override
+  String get clientDisabled => 'বন্ধ';
+
+  @override
+  String get clientGraced => 'বাড়তি সময়';
+
+  @override
+  String get clientLeft => 'ছেড়ে গেছেন';
+
+  @override
+  String get clientPending => 'অপেক্ষায়';
 }

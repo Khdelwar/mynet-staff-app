@@ -159,22 +159,7 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
                     Card(
                       key: ValueKey('ticket-${ticket.id}'),
                       margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        title: Text(ticket.subject),
-                        subtitle: Text(
-                          [
-                            if (ticket.client?.name != null)
-                              ticket.client!.name,
-                            if (ticket.client?.code != null)
-                              ticket.client!.code,
-                            statusLabel(l, ticket.status),
-                            if (ticket.priority != null)
-                              priorityLabel(l, ticket.priority),
-                            if (roleLabel(l, ticket.role).isNotEmpty)
-                              roleLabel(l, ticket.role),
-                            if (ticket.overdue) l.overdue,
-                          ].whereType<String>().join(' · '),
-                        ),
+                      child: InkWell(
                         onTap: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute<void>(
@@ -184,6 +169,7 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
                           );
                           if (mounted) _load(reset: true);
                         },
+                        child: _TicketRow(ticket: ticket),
                       ),
                     ),
                   if (_loading)
@@ -202,6 +188,74 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TicketRow extends StatelessWidget {
+  const _TicketRow({required this.ticket});
+  final TicketSummary ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final client = [
+      ticket.client?.name,
+      ticket.client?.code,
+    ].whereType<String>().join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(ticket.subject, style: theme.textTheme.titleMedium),
+                if (client.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(client, style: theme.textTheme.bodyMedium),
+                ],
+                const SizedBox(height: 8),
+                TicketBadges(ticket: ticket),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What matters first: late, how urgent, where it stands.
+class TicketBadges extends StatelessWidget {
+  const TicketBadges({super.key, required this.ticket});
+  final TicketSummary ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        if (ticket.overdue) StatusBadge(l.overdue, tone: BadgeTone.danger),
+        if (ticket.priority != null)
+          StatusBadge(
+            priorityLabel(l, ticket.priority),
+            tone: priorityTone(ticket.priority),
+          ),
+        if (ticket.status != null)
+          StatusBadge(
+            statusLabel(l, ticket.status),
+            tone: statusTone(ticket.status),
+          ),
+        if (ticket.role == 'helper') StatusBadge(l.roleHelper),
+      ],
     );
   }
 }

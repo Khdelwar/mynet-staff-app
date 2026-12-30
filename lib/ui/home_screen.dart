@@ -342,22 +342,15 @@ class HomeScreen extends ConsumerWidget {
               child: Text(l.retry),
             ),
           ] else ...[
-            PageHero(
-              title: l.hello(user.staff?.name ?? user.name),
-              eyebrow: user.roles.join(' · '),
-              help: [
-                ?user.staff?.designation,
-                ?user.staff?.code,
-              ].where((v) => v.isNotEmpty).join(' · '),
-              icon: Icons.badge_outlined,
-            ),
+            _Greeting(user: user),
             if (user.staff == null)
               MessageBanner(l.noStaffProfile, tone: BannerTone.info),
-            SectionLabel(l.yourWork),
-            if (featuresFor(user).isEmpty)
-              MessageBanner(l.noFeatures)
-            else
-              _FeatureGrid(features: featuresFor(user)),
+            if (featuresFor(user).isEmpty) MessageBanner(l.noFeatures),
+            for (final (title, items) in _groups(l, featuresFor(user)))
+              if (items.isNotEmpty) ...[
+                SectionLabel(title),
+                _FeatureGrid(features: items),
+              ],
           ],
         ],
       ),
@@ -365,30 +358,120 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Two tiles per row (three on wide screens), like the ERP dashboard cards.
+/// The buttons in the order of a working day: the field, the money, then
+/// the rest. A button nobody listed here still shows, under "office".
+List<(String, List<Feature>)> _groups(
+  AppLocalizations l,
+  List<Feature> features,
+) {
+  int group(Feature f) => switch (f.section) {
+    ErpSection.tickets => 0,
+    ErpSection.billing ||
+    ErpSection.approvals ||
+    ErpSection.resellers => 1,
+    ErpSection.accounts => f.screen == 'duty' ? 0 : 1,
+    ErpSection.customers || ErpSection.sms => 2,
+    ErpSection.network || ErpSection.inventory => 3,
+    _ => 4,
+  };
+  final titles = [
+    l.homeField,
+    l.homeMoney,
+    l.homeCustomers,
+    l.homeNetwork,
+    l.homeOffice,
+  ];
+  return [
+    for (final (i, title) in titles.indexed)
+      (
+        title,
+        [
+          for (final f in features)
+            if (group(f) == i) f,
+        ],
+      ),
+  ];
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.user});
+  final StaffUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final name = user.staff?.name ?? user.name;
+    final job = [
+      user.staff?.designation ??
+          user.roles.map((r) => r.replaceAll('_', ' ')).join(', '),
+      ?user.staff?.code,
+    ].where((v) => v.isNotEmpty).join(' · ');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: brandPanel,
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 23,
+            backgroundColor: Colors.white24,
+            child: Text(
+              name.isEmpty ? '' : name.characters.first.toUpperCase(),
+              style: text.titleLarge?.copyWith(color: Colors.white),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.hello(name),
+                  style: text.titleLarge?.copyWith(color: Colors.white),
+                ),
+                if (job.isNotEmpty)
+                  Text(
+                    job,
+                    style: text.bodyMedium?.copyWith(
+                      color: ErpColors.accent100,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Four small buttons per row on one card.
 class _FeatureGrid extends StatelessWidget {
   const _FeatureGrid({required this.features});
   final List<Feature> features;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        final perRow = box.maxWidth >= 560 ? 3 : 2;
-        const gap = 10.0;
-        final width = (box.maxWidth - gap * (perRow - 1)) / perRow;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final f in features)
-              SizedBox(
-                width: width,
-                child: _FeatureTile(feature: f),
-              ),
-          ],
-        );
-      },
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final perRow = box.maxWidth >= 560 ? 6 : 4;
+            return Wrap(
+              children: [
+                for (final f in features)
+                  SizedBox(
+                    width: (box.maxWidth / perRow).floorToDouble(),
+                    child: _FeatureTile(feature: f),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -401,65 +484,35 @@ class _FeatureTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final tone = feature.section.of(context);
     final open = feature.open;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: open == null
-            ? null
-            : () =>
-                  Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: open)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [tone.bg, tone.bgEnd],
-                      ),
-                      border: Border.all(color: tone.border),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(feature.icon, color: tone.fg, size: 21),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                // Room for two lines, so every tile in a row is the same height.
-                height: 40,
-                child: Text(
-                  feature.label(l),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.brightness == Brightness.dark
-                        ? Colors.white
-                        : ErpColors.slate900,
-                    height: 1.3,
-                  ),
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: open == null
+          ? null
+          : () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: open)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+        child: Column(
+          children: [
+            IconChip(icon: feature.icon, tone: feature.section.of(context)),
+            const SizedBox(height: 6),
+            SizedBox(
+              // Two lines for every name, so the rows stay level.
+              height: 36,
+              child: Text(
+                feature.label(l),
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  height: 1.35,
                 ),
               ),
-              if (open == null)
-                Text(l.comingSoon, style: theme.textTheme.bodySmall),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

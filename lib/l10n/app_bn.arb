@@ -629,5 +629,18 @@
   "fundAsksYou": "{name} আপনার কাছে ৳{amount} চেয়েছেন",
   "fundSendsYou": "{name} আপনাকে ৳{amount} পাঠাচ্ছেন",
   "fundYouAsked": "আপনি {name}-এর কাছে ৳{amount} চেয়েছেন",
-  "fundYouSent": "আপনি {name}-কে ৳{amount} পাঠিয়েছেন"
+  "fundYouSent": "আপনি {name}-কে ৳{amount} পাঠিয়েছেন",
+  "homeField": "মাঠের কাজ",
+  "homeMoney": "টাকা ও বিল",
+  "homeCustomers": "গ্রাহক",
+  "homeNetwork": "নেটওয়ার্ক ও স্টক",
+  "homeOffice": "অফিস",
+  "ticketLine": "লাইনের তথ্য",
+  "clientActive": "চালু",
+  "clientExpired": "মেয়াদ শেষ",
+  "clientPartialPaid": "আংশিক দেওয়া",
+  "clientDisabled": "বন্ধ",
+  "clientGraced": "বাড়তি সময়",
+  "clientLeft": "ছেড়ে গেছেন",
+  "clientPending": "অপেক্ষায়"
 }
