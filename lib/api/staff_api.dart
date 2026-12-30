@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../config.dart';
 import 'chats.dart';
+import 'client_work.dart';
 import 'clients.dart';
 import 'collection.dart';
 import 'devices.dart';
@@ -688,6 +689,77 @@ class StaffApi {
       '/collection/handovers/$id/reject',
       body: {'note': note.trim()},
     );
+  }
+
+  // --- Client work (STF-14) ----------------------------------------------
+
+  Future<PackageOptions> clientPackages(int id) async {
+    final res = await _send('GET', '/clients/$id/packages')
+        as Response<dynamic>;
+    return PackageOptions.fromJson(res.data);
+  }
+
+  /// Null when no money moves.
+  Future<PackageQuote?> clientPackageQuote(int id, int packageId) async {
+    final res = await _send(
+      'GET',
+      '/clients/$id/package-quote',
+      query: {'package_id': packageId},
+    ) as Response<dynamic>;
+    return PackageQuote.fromJson(asMap(res.data)['quote']);
+  }
+
+  Future<void> changeClientPackage(
+    int id, {
+    required int packageId,
+    required String requestKey,
+  }) => _send(
+    'POST',
+    '/clients/$id/package',
+    body: {'package_id': packageId, 'request_key': requestKey},
+  );
+
+  Future<void> setClientDiscount(int id, num discount) =>
+      _send('POST', '/clients/$id/discount', body: {'discount': discount});
+
+  Future<void> addClientNote(
+    int id, {
+    required String kind,
+    required String note,
+    required String requestKey,
+    String? promisedOn,
+  }) => _send(
+    'POST',
+    '/clients/$id/notes',
+    body: {
+      'kind': kind,
+      'note': note.trim(),
+      'promised_on': ?promisedOn,
+      'request_key': requestKey,
+    },
+  );
+
+  Future<void> sendClientSms(
+    int id, {
+    required String message,
+    required String requestKey,
+  }) => _send(
+    'POST',
+    '/clients/$id/sms',
+    body: {'message': message.trim(), 'request_key': requestKey},
+  );
+
+  Future<ClientHistoryPage> clientHistory(
+    int id, {
+    required String tab,
+    required String lang,
+  }) async {
+    final res = await _send(
+      'GET',
+      '/clients/$id/history',
+      query: {'tab': tab, 'lang': lang},
+    ) as Response<dynamic>;
+    return ClientHistoryPage.fromJson(res.data);
   }
 
   // --- Wallet (STF-13) ---------------------------------------------------
