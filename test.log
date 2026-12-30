@@ -1,0 +1,182 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.7.1 (4.8.3 available)
+  cross_file 0.3.5+5 (0.4.1 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  cupertino_ui 1.1.7 (1.1.8 available)
+  dio 5.11.1 (5.12.0 available)
+  dio_web_adapter 2.2.2 (2.2.3 available)
+  firebase_core 5.2.0 (5.3.0 available)
+  firebase_core_web 4.2.0 (4.3.0 available)
+  firebase_messaging 17.1.0 (17.2.0 available)
+  firebase_messaging_platform_interface 4.12.0 (4.12.1 available)
+  flutter_map 8.3.2 (8.4.0 available)
+  geolocator 13.0.4 (14.2.0 available)
+  geolocator_android 4.6.2 (5.3.1 available)
+  geolocator_apple 2.4.3 (2.5.0 available)
+  geolocator_platform_interface 4.4.1 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.1 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image_picker_android 0.8.13+25 (0.8.13+26 available)
+  jni 1.2.1 (1.3.0 available)
+  jni_flutter 1.1.0 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  local_auth 3.0.2 (3.0.4 available)
+  local_auth_android 2.3.0 (2.4.0 available)
+  local_auth_darwin 2.0.5 (2.2.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.1 (1.14.0 available)
+  mobile_scanner 7.5.0 (7.5.1 available)
+  path_provider 2.1.6 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.6.0 (2.6.1 available)
+  path_provider_linux 2.2.2 (2.2.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  petitparser 7.1.0 (7.4.0 available)
+  proj4dart 3.0.0 (3.0.1 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.35 (6.3.36 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  xml 7.1.0 (7.4.0 available)
+Got dependencies!
+41 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+
+::group::✅ Passing tests
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/scan_share_test.dart: a code read by the camera goes to the ticket scan
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/scan_share_test.dart: the ERP receipt is shared as a picture
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/scan_share_test.dart: own payslip: the ERP lines, and the PDF shared with Bearer
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: normalizeServer accepts a bare host or https address and keeps only the root
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: normalizeServer refuses plain http and things that are not addresses
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: sign-in to the ERP the staff typed saves the address only after the ERP accepts the sign-in
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: sign-in to the ERP the staff typed uses the saved address when none is given
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: sign-in to the ERP the staff typed refuses to sign in with no address at all
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/offers_test.dart: offers stay hidden without the permission or the screen
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: login screen asks for the ERP address on a new phone
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/offers_test.dart: accept and reject call the ERP
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/server_test.dart: login screen shows the saved address with a change button
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/offers_test.dart: a closed offer shows the ERP message
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/offers_test.dart: the office can assign or start an offer
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/clients_test.dart: detail from the API keeps the ERP receipt
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/clients_test.dart: detail keeps the ERP receipt
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/stock_test.dart: Home: stock button for any of the ERP screen permissions
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/clients_test.dart: lists clients and opens the ERP detail
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/stock_test.dart: a technician sees what they hold and the office parts
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/clients_test.dart: search and filters work as the web client list
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/stock_test.dart: inventory.view gets the lists, filters and paging
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/collection_test.dart: cash uses the ERP receipt and one request key
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/collection_test.dart: the due list shows the ERP due
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/collection_test.dart: save never does nothing: it says what is missing, then saved
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/wallet_test.dart: my wallet opens its lines, with no way to other people
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/wallet_test.dart: below zero reads as money the office owes
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/wallet_test.dart: an owner sees the total and the list of people
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/wallet_test.dart: a failed call shows no amount
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/chat_test.dart: opens a conversation and sends the reply
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/client_work_test.dart: each button shows only when the ERP allows it
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/client_work_test.dart: an ERP without the new API shows none of them
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/client_work_test.dart: the cost is shown before a package can be saved
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/client_work_test.dart: a retried SMS keeps its key; new words get a new one
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/client_work_test.dart: an SLA alert opens its ticket
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/devices_test.dart: lists phones and signs another phone out
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/fiber_test.dart: reads the ERP payload as sent
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/fiber_test.dart: Home: fiber button for the ERP fiber screen permissions
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/login_id_test.dart: email and a Bangladeshi mobile are login ids
+::endgroup::
+::group::✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/fiber_test.dart: map, layers, details and open cuts
+  [1m[flutter_map][0m
+    We want to help keep OpenStreetMap available for everyone. Our examples
+    and demo app use the public tile servers, but they are NOT free to use by
+    everyone! Please review whether the OpenStreetMap tile servers are suitable
+    for your project.
+    See:
+      * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+      * https://docs.fleaflet.dev/osm-warn for more information about this warning
+::endgroup::
+::group::✅ Passing tests
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/login_id_test.dart: a mobile number is sent as identifier
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: parse reads string ids from an FCM data map
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: parse an unassigned ticket still opens that ticket
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: parse an offer tap carries the offer id
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: parse a support chat tap carries the conversation id
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: parse a payload without a type is ignored
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: register login sends the token; logout unregisters before signing out
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/duty_test.dart: duty is hidden when /me screens leave it out
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap a tapped assignment opens that ticket
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap a helper tap says so
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/duty_test.dart: start sends this spot and end stops duty
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap a chat tap opens that conversation
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/duty_test.dart: outside duty hours shows the ERP message
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap an unassigned tap opens that ticket
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/duty_test.dart: a point is sent, and 409 stops tracking
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap a foreground offer waits for a tap
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap an offer tap opens the offers list when it is allowed
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/push_test.dart: tap a cold-start tap still opens the ticket
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/staff_map_test.dart: reads the ERP payload as sent
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/staff_map_test.dart: Home shows the button only with staff.location.view
+::endgroup::
+::group::✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/staff_map_test.dart: lists staff on duty and shows one person's day
+  [1m[flutter_map][0m
+    We want to help keep OpenStreetMap available for everyone. Our examples
+    and demo app use the public tile servers, but they are NOT free to use by
+    everyone! Please review whether the OpenStreetMap tile servers are suitable
+    for your project.
+    See:
+      * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+      * https://docs.fleaflet.dev/osm-warn for more information about this warning
+::endgroup::
+::group::✅ Passing tests
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/fund_test.dart: an owner accepts part, only after choosing a ledger
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/fund_test.dart: a retry after a failure keeps the same request key
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/fund_test.dart: the button follows the ERP screens; the push opens it
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: permissions reads /me permissions and screens from the root
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: permissions a screen the ERP left out stays hidden
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: permissions ticket JSON keeps can flags and the photo url
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens a technician sees their ticket and not everyone else
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens a private photo is loaded with the session token
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens a note photo falls back to the session token
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens a private download_url is loaded with the session token
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens status buttons follow can and next_statuses
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens on the way posts that status only
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: dashboard shows the ERP boxes as the web cards
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: card colours follow the web dashboard
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens closing asks for a note and an outcome
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens too far away asks why and sends it again
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens a note is sent once, with its client ref
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: parts used on a ticket: one request key, kept on retry
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: install shows the ERP refusal on the field
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens an offline note is sent later with the same ref
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens house GPS is saved only when the permission allows it
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/tickets_test.dart: screens live dBm shows the reading from the OLT
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: a scanned product is sold to a client
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: recharge shows the quote, then sends the chosen method
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: a digital sale asks for the TrxID and sends it
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: a bKash recharge asks for the TrxID and sends it
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: session signs in, keeps the token in secure storage, sends Bearer
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: session 2FA: no token until the code is verified
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: session a 401 from ERP signs out and says why
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: session starting offline keeps the staff signed in with the cached profile
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: session logout forgets the token even when offline
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: features only what the ERP permissions open
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: features a reseller gets wallet and expiring by role, as the ERP
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: features when the ERP sends screens, they decide the buttons
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: features approval-only people get their own Approvals button
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: features roles and screens are read from user, company from the root
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: an expense goes with its receipt photo
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: screens wrong password shows the message, right one opens home
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/work_test.dart: own HR: ask for an advance for this month
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: screens 2FA step asks for the code
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: screens 401 inactive clears the token and shows the ERP message
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/auth_test.dart: screens Bangla is the default language
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/olt_test.dart: Home: OLT button for the ERP olt screen permissions
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/olt_test.dart: Rx colours follow the web
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/olt_test.dart: OLT list, ports, then a port's ONUs with filter and paging
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/support_test.dart: approvals: part of a handover, rejecting an expense needs why
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/support_test.dart: quick-add a client shows the ERP field error
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/support_test.dart: client page: fix the phone, open a ticket, see suggestions
+✅ /home/runner/work/mynet-staff-app/mynet-staff-app/test/support_test.dart: near me with due sends the phone position
+::endgroup::
+
+🎉 109 tests passed.
