@@ -45,7 +45,8 @@ abstract final class ErpColors {
 const _latin = 'Inter';
 const _bangla = ['NotoSansBengali'];
 
-/// ERP menu sections (`components/page-hero.blade.php`): each has a soft
+/// ERP menu sections in the menu's order (`components/page-hero.blade.php`,
+/// `layouts/partials/sidebar`): each has a soft
 /// tint, a ring and a strong colour. Feature tiles use their section's tone.
 enum ErpSection {
   overview(
@@ -53,75 +54,97 @@ enum ErpSection {
     Color(0xFFECFDF5),
     Color(0xFF6EE7B7),
     Color(0xFF047857),
-  ),
-  billing(
-    Color(0xFFA7F3D0),
-    Color(0xFFECFDF5),
-    Color(0xFF6EE7B7),
-    Color(0xFF047857),
+    Icons.home_outlined,
   ),
   approvals(
     Color(0xFFFDE68A),
     Color(0xFFFFFBEB),
     Color(0xFFFCD34D),
     Color(0xFF92400E),
+    Icons.verified_user_outlined,
   ),
   customers(
     Color(0xFFDDD6FE),
     Color(0xFFF5F3FF),
     Color(0xFFC4B5FD),
     Color(0xFF6D28D9),
+    Icons.people_outline,
+  ),
+  billing(
+    Color(0xFFA7F3D0),
+    Color(0xFFECFDF5),
+    Color(0xFF6EE7B7),
+    Color(0xFF047857),
+    Icons.payments_outlined,
   ),
   resellers(
     Color(0xFFFDE68A),
     Color(0xFFFFFBEB),
     Color(0xFFFCD34D),
     Color(0xFF92400E),
+    Icons.person_add_alt,
   ),
   accounts(
     Color(0xFF99F6E4),
     Color(0xFFF0FDFA),
     Color(0xFF5EEAD4),
     Color(0xFF0F766E),
+    Icons.account_balance_wallet_outlined,
   ),
   hr(
     Color(0xFFFECDD3),
     Color(0xFFFFF1F2),
     Color(0xFFFDA4AF),
     Color(0xFFBE123C),
+    Icons.badge_outlined,
   ),
   tickets(
     Color(0xFFFED7AA),
     Color(0xFFFFF7ED),
     Color(0xFFFDBA74),
     Color(0xFFC2410C),
+    Icons.confirmation_number_outlined,
   ),
   network(
     Color(0xFFC7D2FE),
     Color(0xFFEEF2FF),
     Color(0xFFA5B4FC),
     Color(0xFF4338CA),
+    Icons.wifi_tethering,
+  ),
+  oltFiber(
+    Color(0xFFA5F3FC),
+    Color(0xFFECFEFF),
+    Color(0xFF67E8F9),
+    Color(0xFF155E75),
+    Icons.router_outlined,
   ),
   sms(
     Color(0xFFBAE6FD),
     Color(0xFFF0F9FF),
     Color(0xFF7DD3FC),
     Color(0xFF0369A1),
+    Icons.sms_outlined,
   ),
   inventory(
     Color(0xFFD9F99D),
     Color(0xFFF7FEE7),
     Color(0xFFBEF264),
     Color(0xFF3F6212),
+    Icons.inventory_2_outlined,
   ),
   system(
     Color(0xFFE2E8F0),
     Color(0xFFF8FAFC),
     Color(0xFFCBD5E1),
     Color(0xFF475569),
+    Icons.settings_outlined,
   );
 
-  const ErpSection(this.tint, this.tintEnd, this.ring, this.strong);
+  const ErpSection(this.tint, this.tintEnd, this.ring, this.strong, this.icon);
+
+  /// The section's icon in the menu.
+  final IconData icon;
 
   /// Gradient start (Tailwind -200), gradient end (-50), border (-300),
   /// icon and label colour (-700/-800).

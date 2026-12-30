@@ -84,10 +84,8 @@ void main() {
 
   testWidgets('below zero reads as money the office owes', (tester) async {
     final erp = FakeErp({
-      'GET /wallet': (_) => (
-        200,
-        {'mine': _wallet(4, 'Sumon', -700, 0), 'sees_all': false},
-      ),
+      'GET /wallet': (_) =>
+          (200, {'mine': _wallet(4, 'Sumon', -700, 0), 'sees_all': false}),
     });
     await _pump(tester, erp);
     expect(find.text('Office owes'), findsOne);
@@ -96,10 +94,8 @@ void main() {
 
   testWidgets('an owner sees the total and the list of people', (tester) async {
     final erp = FakeErp({
-      'GET /wallet': (_) => (
-        200,
-        {'mine': null, 'sees_all': true, 'staff_total': 20300},
-      ),
+      'GET /wallet': (_) =>
+          (200, {'mine': null, 'sees_all': true, 'staff_total': 20300}),
       'GET /wallets': (_) => (
         200,
         {

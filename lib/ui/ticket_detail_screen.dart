@@ -421,8 +421,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                       title: l.ticketDescription,
                       children: [Text(ticket.description!)],
                     ),
-                  if (ticket.can.updateStatus &&
-                      ticket.nextStatuses.isNotEmpty)
+                  if (ticket.can.updateStatus && ticket.nextStatuses.isNotEmpty)
                     _statusButtons(l, ticket),
                   if (ticket.client != null) _lineCard(l, ticket),
                   if (ticket.assignee != null ||
@@ -443,18 +442,19 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                     ),
                   // STF-03b: parts used and a new line's install details.
                   if (ticket.can.useMaterials || ticket.can.scanItems)
-                    ListTile(
-                      key: const ValueKey('ticket-materials'),
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.inventory_2_outlined),
-                      title: Text(l.workMaterials),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => MaterialsScreen(
-                            ticketId: ticket.id,
-                            canUse: ticket.can.useMaterials,
-                            canScan: ticket.can.scanItems,
+                    Card(
+                      child: ListTile(
+                        key: const ValueKey('ticket-materials'),
+                        leading: const Icon(Icons.inventory_2_outlined),
+                        title: Text(l.workMaterials),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MaterialsScreen(
+                              ticketId: ticket.id,
+                              canUse: ticket.can.useMaterials,
+                              canScan: ticket.can.scanItems,
+                            ),
                           ),
                         ),
                       ),

@@ -26,10 +26,14 @@ class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
     this.title,
+    this.subtitle,
+    this.icon,
     this.trailing,
     required this.children,
   });
   final String? title;
+  final String? subtitle;
+  final IconData? icon;
   final Widget? trailing;
   final List<Widget> children;
 
@@ -45,14 +49,23 @@ class SectionCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(
                 children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 20, color: ErpColors.slate500),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
-                    child: Text(
-                      title!,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.brightness == Brightness.dark
-                            ? Colors.white
-                            : ErpColors.slate900,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title!,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: ErpColors.slate900,
+                          ),
+                        ),
+                        if (subtitle != null)
+                          Text(subtitle!, style: theme.textTheme.bodySmall),
+                      ],
                     ),
                   ),
                   ?trailing,
@@ -180,7 +193,10 @@ class AmountHero extends StatelessWidget {
                             color: Colors.white,
                           ),
                         ),
-                        Text(name, style: text.bodySmall?.copyWith(color: soft)),
+                        Text(
+                          name,
+                          style: text.bodySmall?.copyWith(color: soft),
+                        ),
                       ],
                     ),
                   ),
@@ -472,7 +488,8 @@ class StatusBadge extends StatelessWidget {
 }
 
 /// ERP page header (`x-page-hero`): a soft tint in the section's colour,
-/// the section icon in a white chip, the section name, title and help line.
+/// the section name, title and help line. As on the web, the icon chip
+/// shows only when the screen is wide.
 class PageHero extends StatelessWidget {
   const PageHero({
     super.key,
@@ -481,21 +498,23 @@ class PageHero extends StatelessWidget {
     this.help,
     this.icon = Icons.dashboard_outlined,
     this.section = ErpSection.overview,
+    this.children = const [],
   });
   final String title;
   final String? eyebrow;
   final String? help;
   final IconData icon;
   final ErpSection section;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final tone = section.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final wide = MediaQuery.sizeOf(context).width >= 640;
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [tone.bg, tone.bgEnd]),
         border: Border.all(color: tone.border),
@@ -503,44 +522,44 @@ class PageHero extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: tone.chip,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: tone.border),
+          if (wide) ...[
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: tone.chip,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: tone.border),
+              ),
+              child: Icon(icon, color: tone.fg, size: 22),
             ),
-            child: Icon(icon, color: tone.fg, size: 22),
-          ),
-          const SizedBox(width: 12),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (eyebrow != null && eyebrow!.isNotEmpty)
                   Text(
                     eyebrow!.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
+                    style: text.labelSmall?.copyWith(
                       color: tone.fg,
-                      letterSpacing: 0.8,
+                      letterSpacing: 0.4,
                     ),
                   ),
-                Text(
-                  title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: dark ? Colors.white : ErpColors.slate900,
-                  ),
-                ),
+                Text(title, style: text.titleLarge),
                 if (help != null && help!.isNotEmpty)
                   Text(
                     help!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: dark ? ErpColors.sidebarText : ErpColors.slate600,
+                    style: text.bodyMedium?.copyWith(
+                      color: ErpColors.slate600,
+                      fontSize: 13,
                     ),
                   ),
+                if (children.isNotEmpty) const SizedBox(height: 10),
+                ...children,
               ],
             ),
           ),
@@ -548,6 +567,290 @@ class PageHero extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The web profile's fold: a tinted bar in the section colour, open at first.
+class FoldCard extends StatefulWidget {
+  const FoldCard({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.section,
+    required this.children,
+  });
+
+  final String title;
+  final IconData icon;
+  final ErpSection section;
+  final List<Widget> children;
+
+  @override
+  State<FoldCard> createState() => _FoldCardState();
+}
+
+class _FoldCardState extends State<FoldCard> {
+  bool _open = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = widget.section.of(context);
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: tone.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Material(
+            color: tone.bgEnd,
+            child: InkWell(
+              onTap: () => setState(() => _open = !_open),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                child: Row(
+                  children: [
+                    Icon(widget.icon, size: 19, color: tone.fg),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(color: tone.fg),
+                      ),
+                    ),
+                    Icon(
+                      _open ? Icons.expand_less : Icons.expand_more,
+                      color: tone.fg,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: widget.children,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ERP list: one white card, its rows parted by hairlines.
+class Panel extends StatelessWidget {
+  const Panel({super.key, this.title, required this.children});
+  final String? title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Text(
+              title!,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: ErpColors.slate900),
+            ),
+          ),
+          const Divider(),
+        ],
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const Divider(),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+/// One line of a [Panel]: words left, a figure, badge or button right.
+class PanelTile extends StatelessWidget {
+  const PanelTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.mono = false,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+
+  /// The subtitle is a code: the web sets those in a fixed-width face.
+  final bool mono;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final row = Padding(
+      padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 12)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: text.titleSmall?.copyWith(color: ErpColors.slate900),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(
+                    subtitle!,
+                    style: mono ? monoStyle(context) : text.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+        ],
+      ),
+    );
+    return onTap == null
+        ? row
+        : Material(
+            type: MaterialType.transparency,
+            child: InkWell(onTap: onTap, child: row),
+          );
+  }
+}
+
+/// The web's client square: the name's first letter on the brand's tint.
+class Initial extends StatelessWidget {
+  const Initial(this.name, {super.key, this.size = 40});
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: ErpColors.accent50,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: ErpColors.accent100),
+    ),
+    child: Text(
+      name.isEmpty ? '' : name.characters.first.toUpperCase(),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(color: ErpColors.accent800, fontSize: size * 0.42),
+    ),
+  );
+}
+
+/// Client codes and PPPoE names, as the web's `font-mono`.
+TextStyle? monoStyle(BuildContext context) => Theme.of(context)
+    .textTheme
+    .bodySmall
+    ?.copyWith(
+      fontFamily: 'monospace',
+      fontFamilyFallback: const ['NotoSansBengali'],
+    );
+
+/// ERP tabs: a grey tray, the chosen one filled, each with its count.
+class SegmentTabs<T> extends StatelessWidget {
+  const SegmentTabs({
+    super.key,
+    required this.tabs,
+    required this.selected,
+    required this.onSelected,
+    this.light = false,
+    this.keyPrefix = 'tab',
+  });
+
+  /// Value, label, count (null: no number).
+  final List<(T, String, int?)> tabs;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  /// The chart's switch: the chosen one is white, not green.
+  final bool light;
+  final String keyPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: ErpColors.slate100,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Wrap(
+        children: [
+          for (final (value, label, count) in tabs)
+            () {
+              final on = value == selected;
+              return Semantics(
+                selected: on,
+                button: true,
+                child: Material(
+                  color: on
+                      ? (light ? Colors.white : ErpColors.accent800)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                  child: InkWell(
+                    key: ValueKey('$keyPrefix-$value'),
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => onSelected(value),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      child: Text(
+                        count == null ? label : '$label $count',
+                        style: style?.copyWith(
+                          color: on
+                              ? (light ? ErpColors.slate900 : Colors.white)
+                              : ErpColors.slate600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }(),
+        ],
+      ),
+    );
+  }
+}
+
+/// ERP list-row button on slate-100 ("Call", "Profile").
+class SoftButton extends StatelessWidget {
+  const SoftButton({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(0, 42),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      backgroundColor: ErpColors.slate100,
+      foregroundColor: ErpColors.slate800,
+    ),
+    child: Text(label),
+  );
 }
 
 /// ERP sidebar section heading: small, uppercase, muted, spaced.

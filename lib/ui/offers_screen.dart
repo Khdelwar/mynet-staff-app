@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../nav/targets.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 
 class OffersScreen extends ConsumerStatefulWidget {
   const OffersScreen({super.key, this.offerId});
@@ -95,14 +96,15 @@ class _OffersScreenState extends ConsumerState<OffersScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureOffers)),
+    return ErpScaffold(
+      pageId: 'offers',
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('offers'),
             if (_error != null)
               MessageBanner(
                 errorText(l, _error!, l.errGeneric),

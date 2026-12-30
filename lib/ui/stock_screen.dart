@@ -7,7 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'clients_screen.dart' show erpAmount;
 import 'common.dart';
-import 'theme.dart';
+import 'erp_shell.dart';
 
 /// Read-only stock (`GET /stock`). Everyone with the screen sees what they
 /// hold and the office parts (web "My stock"); `inventory.view|manage` also
@@ -111,8 +111,8 @@ class _StockScreenState extends ConsumerState<StockScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final view = _view;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureStock)),
+    return ErpScaffold(
+      pageId: 'inventory',
       body: view == null
           ? (_error == null
                 ? const Center(child: CircularProgressIndicator())
@@ -132,12 +132,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                 key: const ValueKey('stock'),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  PageHero(
-                    title: l.featureStock,
-                    help: l.stockHelp,
-                    icon: Icons.inventory_2_outlined,
-                    section: ErpSection.inventory,
-                  ),
+                  const PageHead('inventory'),
                   if (_error != null)
                     MessageBanner(
                       errorText(l, _error!, l.stockLoadFailed),

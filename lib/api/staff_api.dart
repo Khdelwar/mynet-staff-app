@@ -7,6 +7,7 @@ import 'chats.dart';
 import 'client_work.dart';
 import 'clients.dart';
 import 'collection.dart';
+import 'dashboard.dart';
 import 'devices.dart';
 import 'fiber.dart';
 import 'fund.dart';
@@ -694,8 +695,8 @@ class StaffApi {
   // --- Client work (STF-14) ----------------------------------------------
 
   Future<PackageOptions> clientPackages(int id) async {
-    final res = await _send('GET', '/clients/$id/packages')
-        as Response<dynamic>;
+    final res =
+        await _send('GET', '/clients/$id/packages') as Response<dynamic>;
     return PackageOptions.fromJson(res.data);
   }
 
@@ -832,18 +833,11 @@ class StaffApi {
   }) => _send(
     'POST',
     '/fund-requests/$id/accept',
-    body: {
-      'amount': amount,
-      'ledger_id': ?ledgerId,
-      'note': ?_trimmed(note),
-    },
+    body: {'amount': amount, 'ledger_id': ?ledgerId, 'note': ?_trimmed(note)},
   );
 
-  Future<void> rejectFundRequest(int id, {required String note}) => _send(
-    'POST',
-    '/fund-requests/$id/reject',
-    body: {'note': note.trim()},
-  );
+  Future<void> rejectFundRequest(int id, {required String note}) =>
+      _send('POST', '/fund-requests/$id/reject', body: {'note': note.trim()});
 
   Future<void> cancelFundRequest(int id) =>
       _send('POST', '/fund-requests/$id/cancel');
@@ -1148,11 +1142,23 @@ class StaffApi {
     return FiberMap.fromJson(res.data);
   }
 
-  Future<List<Kpi>> dashboard() async {
-    final res = await _send('GET', '/dashboard') as Response<dynamic>;
-    return [
-      for (final k in listFrom(res.data, const ['kpis'])) Kpi.fromJson(k),
-    ];
+  Future<DashboardView> dashboard({required String lang}) async {
+    final res = await _send(
+      'GET',
+      '/dashboard',
+      query: {'lang': lang},
+    ) as Response<dynamic>;
+    return DashboardView.fromJson(res.data);
+  }
+
+  /// The header bell: what waits for this login's decision.
+  Future<PendingWork> pending({required String lang}) async {
+    final res = await _send(
+      'GET',
+      '/pending',
+      query: {'lang': lang},
+    ) as Response<dynamic>;
+    return PendingWork.fromJson(res.data);
   }
 
   Future<HrView> myHr({String? month}) async {

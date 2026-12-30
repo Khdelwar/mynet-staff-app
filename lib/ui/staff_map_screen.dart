@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../nav/targets.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 import 'theme.dart';
 
 /// The web Staff map (`staff.location.view`): staff on duty and open
@@ -97,18 +98,8 @@ class _StaffMapScreenState extends ConsumerState<StaffMapScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final data = _data;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.featureStaffMap),
-        actions: [
-          IconButton(
-            key: const ValueKey('map-refresh'),
-            tooltip: l.retry,
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+    return ErpScaffold(
+      pageId: 'staff_map',
       body: data == null
           ? (_error == null
                 ? const Center(child: CircularProgressIndicator())
@@ -128,6 +119,23 @@ class _StaffMapScreenState extends ConsumerState<StaffMapScreen> {
                 key: const ValueKey('staff-map'),
                 padding: const EdgeInsets.all(16),
                 children: [
+                  PageHead(
+                    'staff_map',
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey('map-refresh'),
+                          onPressed: _loading ? null : _load,
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 38),
+                          ),
+                          icon: const Icon(Icons.refresh, size: 18),
+                          label: Text(l.refresh),
+                        ),
+                      ),
+                    ],
+                  ),
                   if (_error != null)
                     MessageBanner(
                       errorText(l, _error!, l.mapLoadFailed),

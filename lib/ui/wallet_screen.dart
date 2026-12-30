@@ -6,8 +6,9 @@ import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'collection_screen.dart';
 import 'common.dart';
+import 'erp_shell.dart';
+import 'features.dart';
 import 'fund_requests_screen.dart';
-import 'home_screen.dart';
 import 'theme.dart';
 
 /// STF-13: the home box. Asked again on pull-to-refresh and after a visit to
@@ -22,9 +23,8 @@ String walletLabel(AppLocalizations l, Wallet wallet) =>
     ? l.walletOfficeOwes
     : l.walletBalance;
 
-String walletAmount(Wallet wallet) => wallet.isReseller
-    ? taka(wallet.balance)
-    : taka(wallet.balance?.abs());
+String walletAmount(Wallet wallet) =>
+    wallet.isReseller ? taka(wallet.balance) : taka(wallet.balance?.abs());
 
 /// The money lines under the greeting: my wallet, and the staff total for
 /// whoever may see everyone's.
@@ -41,17 +41,13 @@ class WalletBox extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     Future<void> open(Widget screen) async {
-      await Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => screen));
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
       if (context.mounted) ref.invalidate(walletSummaryProvider);
     }
 
-    return Column(
+    return Panel(
       children: [
-        const SizedBox(height: 14),
-        const Divider(height: 1, color: Colors.white24),
-        const SizedBox(height: 4),
         if (mine != null)
           _BoxLine(
             key: const ValueKey('wallet-mine'),
@@ -92,33 +88,21 @@ class _BoxLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: text.bodyMedium?.copyWith(color: ErpColors.accent100),
-                ),
-              ),
-              Text(
-                amount,
-                style: (big ? text.headlineSmall : text.titleMedium)?.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, color: Colors.white70),
-            ],
+    return PanelTile(
+      title: label,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            amount,
+            style: (big ? text.titleLarge : text.titleMedium)?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
+          const Icon(Icons.chevron_right, color: ErpColors.slate400),
+        ],
       ),
+      onTap: onTap,
     );
   }
 }
@@ -162,9 +146,8 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   }
 
   Future<void> _open(Widget screen) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
     await _load();
   }
 
@@ -178,79 +161,82 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         user != null &&
         featuresFor(user).any((f) => f.screen == screen);
     final wallet = data?.wallet;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.own ? l.walletMine : wallet?.name ?? l.featureWallet,
-        ),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          key: const ValueKey('wallet'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_error != null)
-              MessageBanner(
-                errorText(l, _error!, l.errGeneric),
-                tone: BannerTone.error,
-              ),
-            if (data == null && _error == null)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            if (data != null && wallet != null) ...[
-              AmountHero(
-                label: walletLabel(l, wallet),
-                value: walletAmount(wallet),
-                stats: wallet.isReseller
-                    ? const []
-                    : [
-                        (l.walletCash, taka(wallet.cash)),
-                        (l.walletFund, taka(wallet.fund)),
-                      ],
-              ),
-              if (may('collection') || may('fund_requests'))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Row(
-                    children: [
-                      if (may('collection'))
-                        Expanded(
-                          child: FilledButton(
-                            key: const ValueKey('wallet-handover'),
-                            onPressed: () => _open(const CollectionScreen()),
-                            child: Text(l.collectionHandover),
-                          ),
-                        ),
-                      if (may('collection') && may('fund_requests'))
-                        const SizedBox(width: 8),
-                      if (may('fund_requests'))
-                        Expanded(
-                          child: OutlinedButton(
-                            key: const ValueKey('wallet-fund'),
-                            onPressed: () => _open(const FundRequestsScreen()),
-                            child: Text(l.walletFundButton),
-                          ),
-                        ),
+    final body = RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        key: const ValueKey('wallet'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (_error != null)
+            MessageBanner(
+              errorText(l, _error!, l.errGeneric),
+              tone: BannerTone.error,
+            ),
+          if (data == null && _error == null)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          if (data != null && wallet != null) ...[
+            AmountHero(
+              label: walletLabel(l, wallet),
+              value: walletAmount(wallet),
+              stats: wallet.isReseller
+                  ? const []
+                  : [
+                      (l.walletCash, taka(wallet.cash)),
+                      (l.walletFund, taka(wallet.fund)),
                     ],
-                  ),
+            ),
+            if (may('collection') || may('fund_requests'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    if (may('collection'))
+                      Expanded(
+                        child: FilledButton(
+                          key: const ValueKey('wallet-handover'),
+                          onPressed: () => _open(const CollectionScreen()),
+                          child: Text(l.collectionHandover),
+                        ),
+                      ),
+                    if (may('collection') && may('fund_requests'))
+                      const SizedBox(width: 8),
+                    if (may('fund_requests'))
+                      Expanded(
+                        child: OutlinedButton(
+                          key: const ValueKey('wallet-fund'),
+                          onPressed: () => _open(const FundRequestsScreen()),
+                          child: Text(l.walletFundButton),
+                        ),
+                      ),
+                  ],
                 ),
-              SectionLabel(l.walletLines),
-              if (data.lines.isEmpty) MessageBanner(l.walletNoLines),
-              for (final line in data.lines) _LineCard(line: line),
-            ],
+              ),
+            SectionLabel(l.walletLines),
+            if (data.lines.isEmpty) MessageBanner(l.walletNoLines),
+            if (data.lines.isNotEmpty)
+              Panel(
+                children: [for (final line in data.lines) _LineRow(line: line)],
+              ),
           ],
-        ),
+        ],
       ),
     );
+    // The own wallet is a menu page; someone else's is a page under the list.
+    return widget.own
+        ? ErpScaffold(pageId: 'wallet', title: l.walletMine, body: body)
+        : Scaffold(
+            appBar: AppBar(title: Text(wallet?.name ?? l.featureWallet)),
+            body: body,
+          );
   }
 }
 
-class _LineCard extends StatelessWidget {
-  const _LineCard({required this.line});
+class _LineRow extends StatelessWidget {
+  const _LineRow({required this.line});
   final WalletLine line;
 
   @override
@@ -258,35 +244,18 @@ class _LineCard extends StatelessWidget {
     final theme = Theme.of(context);
     final amount = line.amount ?? 0;
     final date = line.date?.split('-').reversed.join('-');
-    final about = [
-      date,
-      if (line.reference != '—') line.reference,
-    ].whereType<String>().join(' · ');
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(line.title ?? '—', style: theme.textTheme.titleSmall),
-                  Text(about, style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${amount > 0 ? '+' : ''}${taka(amount)}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: amount < 0
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.primary,
-              ),
-            ),
-          ],
+    return PanelTile(
+      title: line.title ?? '—',
+      subtitle: [
+        date,
+        if (line.reference != '—') line.reference,
+      ].whereType<String>().join(' · '),
+      trailing: Text(
+        '${amount > 0 ? '+' : ''}${taka(amount)}',
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: amount < 0
+              ? theme.colorScheme.error
+              : theme.colorScheme.primary,
         ),
       ),
     );
@@ -336,8 +305,8 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final wallets = _wallets;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.walletAll)),
+    return ErpScaffold(
+      pageId: 'wallet',
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -345,6 +314,7 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('wallet'),
             TextField(
               key: const ValueKey('wallet-search'),
               controller: _search,
@@ -368,32 +338,32 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
               )
             else if (wallets.isEmpty)
               MessageBanner(l.walletNone),
-            for (final w in wallets ?? const <Wallet>[])
-              Card(
-                key: ValueKey('wallet-${w.userId}'),
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Text(w.name ?? '—'),
-                  subtitle: Text(
-                    w.isReseller
-                        ? w.roles ?? ''
-                        : '${l.walletCash} ${taka(w.cash)} · '
-                              '${l.walletFund} ${taka(w.fund)}',
-                  ),
-                  trailing: Text(
-                    taka(w.balance),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: (w.balance ?? 0) < 0
-                          ? theme.colorScheme.error
-                          : null,
+            if (wallets != null && wallets.isNotEmpty)
+              Panel(
+                children: [
+                  for (final w in wallets)
+                    PanelTile(
+                      key: ValueKey('wallet-${w.userId}'),
+                      title: w.name ?? '—',
+                      subtitle: w.isReseller
+                          ? w.roles
+                          : '${l.walletCash} ${taka(w.cash)} · '
+                                '${l.walletFund} ${taka(w.fund)}',
+                      trailing: Text(
+                        taka(w.balance),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: (w.balance ?? 0) < 0
+                              ? theme.colorScheme.error
+                              : null,
+                        ),
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => WalletScreen(userId: w.userId),
+                        ),
+                      ),
                     ),
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => WalletScreen(userId: w.userId),
-                    ),
-                  ),
-                ),
+                ],
               ),
           ],
         ),

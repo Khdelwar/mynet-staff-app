@@ -9,7 +9,8 @@ import '../state/field.dart';
 import '../state/providers.dart';
 import 'clients_screen.dart' show erpAmount;
 import 'common.dart';
-import 'kpi_card.dart';
+import 'erp_shell.dart';
+import 'theme.dart';
 
 /// Screens for STF-03b (materials, install), STF-06b (sales), STF-08
 /// (reseller wallet, expiring, recharge) and STF-09 (dashboard, own HR).
@@ -725,8 +726,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureSales)),
+    return ErpScaffold(
+      pageId: 'sales',
       body: _Loaded<SalesView>(
         key: ValueKey(_version),
         load: (api) => api.sales(),
@@ -734,6 +735,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
           key: const ValueKey('sales'),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('sales'),
             FilledButton.icon(
               key: const ValueKey('new-sale'),
               onPressed: () => _newSale(view),
@@ -741,48 +743,46 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
               label: Text(l.workSell),
             ),
             const SizedBox(height: 16),
-            if (view.awaiting.isNotEmpty) ...[
-              Text(
-                l.workAwaitingClient,
-                style: Theme.of(context).textTheme.titleMedium,
+            if (view.awaiting.isNotEmpty)
+              Panel(
+                title: l.workAwaitingClient,
+                children: [
+                  for (final s in view.awaiting)
+                    PanelTile(
+                      title: '${s.name} · ${erpAmount(s.price)}',
+                      subtitle: _paymentLabel(l, s.payment),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          final c = await _pickClient(context, ref);
+                          if (c == null || !context.mounted) return;
+                          final ok = await _run(
+                            context,
+                            ref,
+                            (api) => api.giveSaleClient(s.id, c.id),
+                            done: l.workSaved,
+                          );
+                          if (ok) await reload();
+                        },
+                        child: Text(l.workGiveClientId),
+                      ),
+                    ),
+                ],
               ),
-              for (final s in view.awaiting)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${s.name} · ${erpAmount(s.price)}'),
-                  subtitle: Text(_paymentLabel(l, s.payment)),
-                  trailing: TextButton(
-                    onPressed: () async {
-                      final c = await _pickClient(context, ref);
-                      if (c == null || !context.mounted) return;
-                      final ok = await _run(
-                        context,
-                        ref,
-                        (api) => api.giveSaleClient(s.id, c.id),
-                        done: l.workSaved,
-                      );
-                      if (ok) await reload();
-                    },
-                    child: Text(l.workGiveClientId),
-                  ),
-                ),
-              const SizedBox(height: 12),
-            ],
-            Text(
-              l.workRecentSales,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (view.recent.isEmpty) MessageBanner(l.workNoSales),
-            for (final s in view.recent)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${s.name} · ${erpAmount(s.price)}'),
-                subtitle: Text(
-                  [
-                    _paymentLabel(l, s.paymentMethod ?? s.payment),
-                    s.clientCode,
-                  ].whereType<String>().join(' · '),
-                ),
+            if (view.recent.isEmpty)
+              MessageBanner(l.workNoSales)
+            else
+              Panel(
+                title: l.workRecentSales,
+                children: [
+                  for (final s in view.recent)
+                    PanelTile(
+                      title: '${s.name} · ${erpAmount(s.price)}',
+                      subtitle: [
+                        _paymentLabel(l, s.paymentMethod ?? s.payment),
+                        s.clientCode,
+                      ].whereType<String>().join(' · '),
+                    ),
+                ],
               ),
           ],
         ),
@@ -969,14 +969,15 @@ class ResellerWalletScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureWallet)),
+    return ErpScaffold(
+      pageId: 'reseller_wallet',
       body: _Loaded<ResellerWallet>(
         load: (api) => api.resellerWallet(),
         builder: (context, w, reload) => ListView(
           key: const ValueKey('wallet'),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('reseller_wallet'),
             SectionCard(
               children: [
                 InfoRow(l.workWalletBalance, erpAmount(w.balance)),
@@ -988,17 +989,17 @@ class ResellerWalletScreen extends StatelessWidget {
             ),
             if (w.creditAlert)
               MessageBanner(l.workCreditAlert, tone: BannerTone.warning),
-            Text(
-              l.workTransactions,
-              style: Theme.of(context).textTheme.titleMedium,
+            Panel(
+              title: l.workTransactions,
+              children: [
+                for (final t in w.transactions)
+                  PanelTile(
+                    title: '${erpAmount(t.amount)} · ${t.type ?? ''}',
+                    subtitle: [t.note, t.at].whereType<String>().join(' · '),
+                    trailing: Text(erpAmount(t.balanceAfter)),
+                  ),
+              ],
             ),
-            for (final t in w.transactions)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${erpAmount(t.amount)} · ${t.type ?? ''}'),
-                subtitle: Text([t.note, t.at].whereType<String>().join(' · ')),
-                trailing: Text(erpAmount(t.balanceAfter)),
-              ),
           ],
         ),
       ),
@@ -1020,42 +1021,47 @@ class _ExpiringScreenState extends State<ExpiringScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureExpiring)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: SegmentedButton<int>(
-              segments: [
-                for (final d in const [0, 3, 7, 30])
-                  ButtonSegment(value: d, label: Text(l.workWithinDays(d))),
-              ],
-              selected: {_days},
-              onSelectionChanged: (s) => setState(() => _days = s.first),
+    return ErpScaffold(
+      pageId: 'expiring',
+      body: _Loaded<List<ExpiringClient>>(
+        key: ValueKey('$_days|$_version'),
+        load: (api) => api.expiringClients(days: _days),
+        builder: (context, clients, reload) => ListView(
+          key: const ValueKey('expiring'),
+          padding: const EdgeInsets.all(16),
+          children: [
+            const PageHead('expiring'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentTabs<int>(
+                keyPrefix: 'days',
+                tabs: [
+                  for (final d in const [0, 3, 7, 30])
+                    (d, l.workWithinDays(d), null),
+                ],
+                selected: _days,
+                onSelected: (d) => setState(() => _days = d),
+              ),
             ),
-          ),
-          Expanded(
-            child: _Loaded<List<ExpiringClient>>(
-              key: ValueKey('$_days|$_version'),
-              load: (api) => api.expiringClients(days: _days),
-              builder: (context, clients, reload) => ListView(
-                key: const ValueKey('expiring'),
-                padding: const EdgeInsets.all(16),
+            const SizedBox(height: 12),
+            if (clients.isEmpty)
+              MessageBanner(l.workNoExpiring)
+            else
+              Panel(
                 children: [
-                  if (clients.isEmpty) MessageBanner(l.workNoExpiring),
                   for (final c in clients)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${c.name} · ${c.code ?? ''}'),
-                      subtitle: Text(
-                        [
-                          c.packageName,
-                          c.expiryDate,
-                          if (c.daysLeft != null) l.workDaysLeft(c.daysLeft!),
-                        ].whereType<String>().join(' · '),
-                      ),
-                      trailing: TextButton(
+                    PanelTile(
+                      title: '${c.name} · ${c.code ?? ''}',
+                      subtitle: [
+                        c.packageName,
+                        c.expiryDate,
+                        if (c.daysLeft != null) l.workDaysLeft(c.daysLeft!),
+                      ].whereType<String>().join(' · '),
+                      trailing: FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                        ),
                         onPressed: () async {
                           final done = await Navigator.of(context).push<bool>(
                             MaterialPageRoute(
@@ -1074,9 +1080,8 @@ class _ExpiringScreenState extends State<ExpiringScreen> {
                     ),
                 ],
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1247,58 +1252,7 @@ class _RechargeScreenState extends ConsumerState<RechargeScreen> {
   }
 }
 
-// --- STF-09: dashboard and own HR ----------------------------------------
-
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureDashboard)),
-      body: _Loaded<List<Kpi>>(
-        load: (api) => api.dashboard(),
-        builder: (context, kpis, reload) => RefreshIndicator(
-          onRefresh: reload,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // Two cards per row on a phone, three on a wide screen.
-              final perRow = box.maxWidth >= 560 ? 3 : 2;
-              const gap = 10.0;
-              final width = (box.maxWidth - 32 - gap * (perRow - 1)) / perRow;
-              return ListView(
-                key: const ValueKey('dashboard'),
-                padding: const EdgeInsets.all(16),
-                children: [
-                  PageHero(
-                    title: l.featureDashboard,
-                    help: l.dashboardHelp,
-                    icon: Icons.dashboard_outlined,
-                  ),
-                  if (kpis.isEmpty)
-                    MessageBanner(l.workNoDashboard)
-                  else
-                    Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (final k in kpis)
-                          SizedBox(
-                            width: width,
-                            child: KpiCard(kpi: k),
-                          ),
-                      ],
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
+// --- STF-09: own HR ----------------------------------------
 
 class HrScreen extends ConsumerStatefulWidget {
   const HrScreen({super.key});
@@ -1371,8 +1325,8 @@ class _HrScreenState extends ConsumerState<HrScreen> {
     final l = AppLocalizations.of(context);
     final now = DateTime.now();
     final month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureHr)),
+    return ErpScaffold(
+      pageId: 'hr',
       body: _Loaded<HrView>(
         key: ValueKey(_version),
         load: (api) => api.myHr(month: month),
@@ -1380,6 +1334,7 @@ class _HrScreenState extends ConsumerState<HrScreen> {
           key: const ValueKey('hr'),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('hr'),
             SectionCard(
               title: '${l.workAttendance} · ${hr.month ?? month}',
               children: [
@@ -1404,56 +1359,71 @@ class _HrScreenState extends ConsumerState<HrScreen> {
               ],
             ),
             // Owner (2026-11-24): everyone sees their own payslip.
-            ListTile(
-              key: const ValueKey('my-payslips'),
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.receipt_long_outlined),
-              title: Text(l.payslipTitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PayslipsScreen()),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(l.workLeaves, style: Theme.of(context).textTheme.titleMedium),
-            for (final v in hr.leaves)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(v.title),
-                subtitle: Text(
-                  [v.status, v.note].whereType<String>().join(' · '),
+            const SizedBox(height: 12),
+            Panel(
+              children: [
+                PanelTile(
+                  key: const ValueKey('my-payslips'),
+                  leading: const Icon(
+                    Icons.receipt_long_outlined,
+                    color: ErpColors.slate500,
+                  ),
+                  title: l.payslipTitle,
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: ErpColors.slate400,
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PayslipsScreen(),
+                    ),
+                  ),
                 ),
-                trailing: v.canCancel
-                    ? TextButton(
-                        onPressed: () =>
-                            _cancel((api) => api.cancelLeave(v.id)),
-                        child: Text(l.cancel),
-                      )
-                    : null,
-              ),
-            const SizedBox(height: 16),
-            Text(
-              l.workAdvances,
-              style: Theme.of(context).textTheme.titleMedium,
+              ],
             ),
-            for (final a in hr.advances)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${erpAmount(a.amount)} · ${a.month ?? ''}'),
-                subtitle: Text(
-                  [
-                    a.request.status,
-                    a.request.note,
-                  ].whereType<String>().join(' · '),
-                ),
-                trailing: a.request.canCancel
-                    ? TextButton(
-                        onPressed: () =>
-                            _cancel((api) => api.cancelAdvance(a.request.id)),
-                        child: Text(l.cancel),
-                      )
-                    : null,
-              ),
+            Panel(
+              title: l.workLeaves,
+              children: [
+                if (hr.leaves.isEmpty) const PanelTile(title: '—'),
+                for (final v in hr.leaves)
+                  PanelTile(
+                    title: v.title,
+                    subtitle: [
+                      v.status,
+                      v.note,
+                    ].whereType<String>().join(' · '),
+                    trailing: v.canCancel
+                        ? TextButton(
+                            onPressed: () =>
+                                _cancel((api) => api.cancelLeave(v.id)),
+                            child: Text(l.cancel),
+                          )
+                        : null,
+                  ),
+              ],
+            ),
+            Panel(
+              title: l.workAdvances,
+              children: [
+                if (hr.advances.isEmpty) const PanelTile(title: '—'),
+                for (final a in hr.advances)
+                  PanelTile(
+                    title: '${erpAmount(a.amount)} · ${a.month ?? ''}',
+                    subtitle: [
+                      a.request.status,
+                      a.request.note,
+                    ].whereType<String>().join(' · '),
+                    trailing: a.request.canCancel
+                        ? TextButton(
+                            onPressed: () => _cancel(
+                              (api) => api.cancelAdvance(a.request.id),
+                            ),
+                            child: Text(l.cancel),
+                          )
+                        : null,
+                  ),
+              ],
+            ),
           ],
         ),
       ),

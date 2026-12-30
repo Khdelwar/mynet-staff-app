@@ -10,6 +10,33 @@ import 'devices_screen.dart';
 import 'lock_gate.dart';
 import 'theme.dart';
 
+/// Asks first, then signs out.
+Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
+  final controller = ref.read(authProvider.notifier);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      content: Text(l.logoutConfirm),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(l.logout),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  // The login page takes the first place: nothing may stay above it.
+  Navigator.of(context).popUntil((route) => route.isFirst);
+  await controller.logout();
+}
+
+/// The profile page behind the header's avatar.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -36,27 +63,6 @@ class AccountScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    final l = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        content: Text(l.logoutConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l.logout),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) await ref.read(authProvider.notifier).logout();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -64,65 +70,68 @@ class AccountScreen extends ConsumerWidget {
     final locked = ref.watch(appLockProvider);
     final server = ref.watch(serverProvider);
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        PageHero(
-          title: l.accountTitle,
-          eyebrow: user?.staff?.name ?? user?.name,
-          help: user?.email,
-          icon: Icons.person_outline,
-          section: ErpSection.system,
-        ),
-        SectionCard(
-          children: [
-            InfoRow(l.email, user?.email),
-            InfoRow(l.mobile, user?.phone ?? user?.staff?.mobile),
-            InfoRow(
-              l.serverLabel,
-              server == null ? null : AppConfig.displayServer(server),
-            ),
-          ],
-        ),
-        Card(
-          child: Column(
+    return Scaffold(
+      appBar: AppBar(title: Text(l.headerProfile)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          PageHero(
+            title: l.accountTitle,
+            eyebrow: user?.staff?.name ?? user?.name,
+            help: [?user?.staff?.designation, ?user?.staff?.code].join(' · '),
+            icon: Icons.person_outline,
+            section: ErpSection.system,
+          ),
+          SectionCard(
             children: [
-              ListTile(
-                leading: const Icon(Icons.language),
-                title: Text(l.language),
-                trailing: TextButton(
-                  onPressed: ref.read(localeProvider.notifier).toggle,
-                  child: Text(l.languageToggle),
-                ),
-              ),
-              SwitchListTile(
-                secondary: const Icon(Icons.fingerprint),
-                title: Text(l.appLock),
-                subtitle: Text(l.appLockHint),
-                value: locked,
-                onChanged: (v) => _toggleLock(context, ref, v),
+              InfoRow(l.email, user?.email),
+              InfoRow(l.mobile, user?.phone ?? user?.staff?.mobile),
+              InfoRow(
+                l.serverLabel,
+                server == null ? null : AppConfig.displayServer(server),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        ListTile(
-          key: const ValueKey('devices'),
-          leading: const Icon(Icons.phonelink_outlined),
-          title: Text(l.devicesTitle),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const DevicesScreen()),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(l.language),
+                  trailing: TextButton(
+                    onPressed: ref.read(localeProvider.notifier).toggle,
+                    child: Text(l.languageToggle),
+                  ),
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.fingerprint),
+                  title: Text(l.appLock),
+                  subtitle: Text(l.appLockHint),
+                  value: locked,
+                  onChanged: (v) => _toggleLock(context, ref, v),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          key: const ValueKey('logout'),
-          onPressed: () => _logout(context, ref),
-          icon: const Icon(Icons.logout),
-          label: Text(l.logout),
-        ),
-      ],
+          Card(
+            child: ListTile(
+              key: const ValueKey('devices'),
+              leading: const Icon(Icons.phonelink_outlined),
+              title: Text(l.devicesTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const DevicesScreen()),
+              ),
+            ),
+          ),
+          OutlinedButton.icon(
+            key: const ValueKey('logout'),
+            onPressed: () => confirmLogout(context, ref),
+            icon: const Icon(Icons.logout),
+            label: Text(l.logout),
+          ),
+        ],
+      ),
     );
   }
 }

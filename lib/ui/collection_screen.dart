@@ -13,6 +13,7 @@ import '../state/field.dart';
 import '../state/providers.dart';
 import 'approvals_screen.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 import 'theme.dart';
 
 String shownAmount(num? value) {
@@ -232,8 +233,8 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             user.can('approvals.cash') ||
             user.can('approvals.collections') ||
             user.can('ledger.approve'));
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureCollection)),
+    return ErpScaffold(
+      pageId: 'collection',
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -241,6 +242,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('collection'),
             if (_error != null)
               MessageBanner(
                 errorText(l, _error!, l.errGeneric),
@@ -647,8 +649,7 @@ class _CollectScreenState extends ConsumerState<CollectScreen> {
         subtitle: Text(
           [
             client.code,
-            if (client.due != null)
-              '${l.collectionDue} ${taka(client.due)}',
+            if (client.due != null) '${l.collectionDue} ${taka(client.due)}',
           ].whereType<String>().join(' · '),
         ),
         trailing: TextButton(
@@ -715,8 +716,7 @@ class _CollectScreenState extends ConsumerState<CollectScreen> {
           subtitle: Text(
             [
               client.code,
-              if (client.due != null)
-                '${l.collectionDue} ${taka(client.due)}',
+              if (client.due != null) '${l.collectionDue} ${taka(client.due)}',
               if (client.distanceM != null)
                 l.collectionMetres(client.distanceM!.round()),
             ].whereType<String>().join(' · '),

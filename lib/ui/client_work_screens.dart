@@ -382,8 +382,7 @@ class ClientSmsScreen extends ConsumerStatefulWidget {
   ConsumerState<ClientSmsScreen> createState() => _ClientSmsScreenState();
 }
 
-class _ClientSmsScreenState extends ConsumerState<ClientSmsScreen>
-    with _Saves {
+class _ClientSmsScreenState extends ConsumerState<ClientSmsScreen> with _Saves {
   String _key = newRequestKey();
   final _text = TextEditingController();
 

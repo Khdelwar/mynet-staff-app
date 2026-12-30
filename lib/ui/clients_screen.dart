@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/clients.dart';
 import '../api/staff_api.dart';
@@ -9,15 +10,26 @@ import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'client_detail_screen.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 import 'support_screens.dart';
 import 'theme.dart';
 import 'ticket_labels.dart';
+import 'work_screens.dart';
 
 /// What the ERP sent. Display only — the app does not add due and advance.
 String erpAmount(num? value) {
   if (value == null) return '—';
   final text = value.toString();
   return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+}
+
+/// `2027-01-15` as the web shows it: `15-01-2027`.
+String erpDate(String? iso) {
+  if (iso == null) return '—';
+  final day = iso.split('T').first.split('-');
+  return day.length == 3 && day.first.length == 4
+      ? day.reversed.join('-')
+      : iso;
 }
 
 class ClientListScreen extends ConsumerStatefulWidget {
@@ -156,144 +168,264 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
     await _load(reset: true);
   }
 
-  Widget _row(AppLocalizations l, ClientRow client) {
+  /// The web's phone row: name and status, the code line, package and expiry
+  /// against the balance, then the buttons.
+  Widget _row(AppLocalizations l, ClientRow client, bool canRecharge) {
     final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall?.copyWith(
+      color: ErpColors.slate600,
+    );
     final raw = client.displayStatus;
     // The ERP's own words for the status when it sent them.
     final sent = _options?.statusLabel(raw);
     final status = sent == null || sent == raw
         ? clientStatusLabel(l, raw)
         : sent;
-    final due = client.due ?? 0;
-    final about = [
-      client.code,
-      if (client.pppoe != client.code) client.pppoe,
-      client.pop,
-    ].whereType<String>().where((t) => t.isNotEmpty).join(' · ');
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              if (client.seenOnline != null) ...[
-                Icon(
-                  client.seenOnline! ? Icons.circle : Icons.circle_outlined,
-                  size: 11,
-                  color: client.seenOnline!
-                      ? ErpColors.accent600
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: Text(
-                  client.name ?? client.code ?? '—',
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              if (due > 0)
-                Text(
-                  taka(due),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.error,
+    final balance = client.balance;
+    final phone = client.phone;
+    return InkWell(
+      key: ValueKey('client-${client.id}'),
+      onTap: () => _open(client.id),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (client.seenOnline == true)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 6),
+                              child: Icon(
+                                Icons.circle,
+                                size: 9,
+                                color: ErpColors.accent600,
+                              ),
+                            ),
+                          Flexible(
+                            child: Text(
+                              client.name ?? client.code ?? '—',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: ErpColors.slate900,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        [
+                          client.code,
+                          if (client.pppoe != client.code) client.pppoe,
+                        ].whereType<String>().join(' · '),
+                        style: monoStyle(context),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(about, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (status.isNotEmpty)
-                StatusBadge(status, tone: clientStatusTone(client.status)),
-              if (client.isVip) const StatusBadge('VIP', tone: BadgeTone.info),
-              if (client.phone != null)
-                Text(client.phone!, style: theme.textTheme.bodySmall),
-            ],
-          ),
-        ],
+                if (client.isVip) ...[
+                  const SizedBox(width: 6),
+                  const StatusBadge('VIP', tone: BadgeTone.info),
+                ],
+                if (status.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  StatusBadge(status, tone: clientStatusTone(client.status)),
+                ],
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        [
+                          client.packageName,
+                          if (client.packagePrice != null)
+                            taka(client.packagePrice),
+                          client.pop,
+                        ].whereType<String>().join(' · '),
+                        style: small,
+                      ),
+                      if (client.expiryDate != null)
+                        Text.rich(
+                          TextSpan(
+                            text: '${l.clientsExpiry} ',
+                            children: [
+                              TextSpan(
+                                text: erpDate(client.expiryDate),
+                                style: client.status == 'expired'
+                                    ? TextStyle(color: theme.colorScheme.error)
+                                    : null,
+                              ),
+                            ],
+                          ),
+                          style: small,
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(l.clientsBalance, style: theme.textTheme.bodySmall),
+                    Text(
+                      taka(balance),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: (balance ?? 0) < 0
+                            ? theme.colorScheme.error
+                            : ErpColors.slate600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (canRecharge) ...[
+                  Expanded(
+                    child: FilledButton(
+                      key: ValueKey('row-recharge-${client.id}'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 42),
+                      ),
+                      onPressed: () => _recharge(client),
+                      child: Text(l.workRecharge),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                if (phone != null) ...[
+                  SoftButton(
+                    label: l.ticketCall,
+                    onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                SoftButton(
+                  label: l.clientProfile,
+                  onPressed: () => _open(client.id),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final canCreate =
-        ref.watch(authProvider.select((a) => a.user))?.can('clients.create') ??
-        false;
-    final count = _filterCount;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.featureClients),
-        actions: [
-          if (_options != null)
-            IconButton(
-              key: const ValueKey('client-filters'),
-              tooltip: l.clientsFilter,
-              onPressed: _openFilters,
-              icon: Badge(
-                isLabelVisible: count > 0,
-                label: Text('$count'),
-                child: const Icon(Icons.tune),
-              ),
-            ),
-        ],
+  Future<void> _recharge(ClientRow client) async {
+    final done = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            RechargeScreen(clientId: client.id, clientName: client.name ?? ''),
       ),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(
-              key: const ValueKey('new-client'),
-              onPressed: () async {
-                final made = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute(builder: (_) => const NewClientScreen()),
-                );
-                if (made == true) await _load(reset: true);
-              },
-              icon: const Icon(Icons.person_add_alt),
-              label: Text(l.supportNewClient),
-            )
-          : null,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              key: const ValueKey('client-search'),
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                labelText: l.clientsSearch,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        key: const ValueKey('client-search-clear'),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() {});
-                          _load(reset: true);
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
+    );
+    if (done == true && mounted) await _load(reset: true);
+  }
+
+  Future<void> _new() async {
+    final made = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const NewClientScreen()));
+    if (made == true && mounted) await _load(reset: true);
+  }
+
+  void _setDirectory(String value) {
+    setState(() {
+      _filters = {
+        for (final e in _filters.entries)
+          if (e.key != 'directory') e.key: e.value,
+        if (value != 'all') 'directory': value,
+      };
+    });
+    _load(reset: true);
+  }
+
+  /// The web's tabs, search field and filter button on one card.
+  Widget _tools(AppLocalizations l) {
+    final options = _options;
+    final count = _filterCount;
+    final picked = _filters['directory'] ?? '';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (options != null && options.directories.isNotEmpty) ...[
+              SegmentTabs<String>(
+                keyPrefix: 'directory',
+                tabs: [
+                  for (final d in options.directories)
+                    (d.value, d.label, options.directoryCounts[d.value]),
+                ],
+                selected: picked.isEmpty ? 'all' : picked,
+                onSelected: _setDirectory,
               ),
-              onChanged: (text) {
-                setState(() {});
-                _typed(text);
-              },
-              onSubmitted: _submitted,
+              const SizedBox(height: 8),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('client-search'),
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: l.clientsSearch,
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              key: const ValueKey('client-search-clear'),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() {});
+                                _load(reset: true);
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                    ),
+                    onChanged: (text) {
+                      setState(() {});
+                      _typed(text);
+                    },
+                    onSubmitted: _submitted,
+                  ),
+                ),
+                if (options != null) ...[
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey('client-filters'),
+                    onPressed: _openFilters,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: ErpColors.accent50,
+                      foregroundColor: ErpColors.accent800,
+                      side: const BorderSide(color: ErpColors.accent600),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    icon: const Icon(Icons.filter_alt_outlined, size: 18),
+                    label: Text(
+                      count > 0 ? '${l.clientsFilter} $count' : l.clientsFilter,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ),
-          if (count > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
+            if (count > 0)
+              Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   key: const ValueKey('client-filters-clear'),
@@ -307,59 +439,81 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
                   ),
                 ),
               ),
-            ),
-          if (!_loading || _clients.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l.clientsTotal(_total),
-                  key: const ValueKey('clients-total'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => _load(reset: true),
-              child: ListView(
-                key: const ValueKey('clients'),
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-                children: [
-                  if (_error != null)
-                    MessageBanner(
-                      errorText(l, _error!, l.errGeneric),
-                      tone: BannerTone.error,
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(authProvider.select((a) => a.user));
+    final canRecharge = user?.mayRecharge ?? false;
+    return ErpScaffold(
+      pageId: 'clients',
+      body: RefreshIndicator(
+        onRefresh: () => _load(reset: true),
+        child: ListView(
+          key: const ValueKey('clients'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            PageHead(
+              'clients',
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: !_loading || _clients.isNotEmpty
+                          ? Text(
+                              l.clientsTotal(_total),
+                              key: const ValueKey('clients-total'),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                  if (_clients.isEmpty && !_loading)
-                    MessageBanner(l.clientsEmpty),
-                  for (final client in _clients)
-                    Card(
-                      key: ValueKey('client-${client.id}'),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: InkWell(
-                        onTap: () => _open(client.id),
-                        child: _row(l, client),
+                    if (user?.can('clients.create') ?? false)
+                      FilledButton(
+                        key: const ValueKey('new-client'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        onPressed: _new,
+                        child: Text('+ ${l.supportNewClient}'),
                       ),
-                    ),
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  if (!_loading && _page < _lastPage)
-                    OutlinedButton(
-                      key: const ValueKey('clients-more'),
-                      onPressed: () => _load(reset: false),
-                      child: Text(l.clientsMore),
-                    ),
+                  ],
+                ),
+              ],
+            ),
+            _tools(l),
+            if (_error != null)
+              MessageBanner(
+                errorText(l, _error!, l.errGeneric),
+                tone: BannerTone.error,
+              ),
+            if (_clients.isEmpty && !_loading && _error == null)
+              MessageBanner(l.clientsEmpty),
+            if (_clients.isNotEmpty)
+              Panel(
+                children: [
+                  for (final client in _clients) _row(l, client, canRecharge),
                 ],
               ),
-            ),
-          ),
-        ],
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            if (!_loading && _page < _lastPage)
+              OutlinedButton(
+                key: const ValueKey('clients-more'),
+                onPressed: () => _load(reset: false),
+                child: Text(l.clientsMore),
+              ),
+          ],
+        ),
       ),
     );
   }

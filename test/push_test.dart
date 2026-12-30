@@ -9,6 +9,7 @@ import 'package:mynet_staff/main.dart';
 import 'package:mynet_staff/push/push.dart';
 import 'package:mynet_staff/state/providers.dart';
 import 'package:mynet_staff/state/stores.dart';
+import 'package:mynet_staff/ui/offers_screen.dart';
 import 'package:mynet_staff/ui/app_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -393,7 +394,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Job offers'), findsOneWidget);
+      expect(find.byType(OffersScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('offer-5')), findsOneWidget);
       expect(find.byKey(const ValueKey('push-offer-5')), findsNothing);
       expect(erp.calls, contains('GET /offers'));

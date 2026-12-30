@@ -17,9 +17,10 @@ in mynet-erp `docs/STAFF_APP_API.md`.
 | Screen | What it does | ERP endpoints |
 | --- | --- | --- |
 | Login | Email or mobile (`identifier`), password, install `device_id`, phone model, app version. 2FA sends `challenge_token` and `challenge` | `POST /auth/login`, `POST /auth/two-factor` |
-| Home | Company name in the app bar. Roles, permissions, screens and staff come from `user` | `GET /me` |
+| Header and menu | As the ERP on a phone: menu, title, quick add (`clients.create`), bell with what waits for this login, language, profile, and the client search under it (`clients.view`). The charcoal menu has the ERP's sections and only the pages this login may open | `GET /me`, `GET /pending`, `GET /clients/suggest` |
+| Home | With `dashboard.view` the ERP dashboard: solid cards, this month's chart, what needs a look, clients by status, figures. Everyone else: greeting, wallet and their own pages | `GET /me`, `GET /dashboard` |
 | Tickets | Own tickets (or everyone's, when the ERP allows it), status, notes with photos, house GPS, live dBm | `GET /tickets`, `POST /tickets/{id}/status`, `POST /tickets/{id}/comments`, `POST /clients/{id}/location`, `POST /clients/{id}/dbm` |
-| Account | Email, mobile, language, app lock, My phones, sign out | `GET /devices`, `DELETE /devices/{id}`, `POST /auth/logout` |
+| Account (from the header's profile) | Email, mobile, language, app lock, My phones, sign out | `GET /devices`, `DELETE /devices/{id}`, `POST /auth/logout` |
 | Duty | Start and end duty. While it is on, the phone sends location at the ERP's interval and shows "MyNet: location on" | `GET /duty`, `POST /duty/start`, `POST /duty/end`, `POST /locations` |
 | Job offers | Accept or reject a ticket offered to this technician (`tickets.update`) | `GET /offers`, `POST /offers/{id}/accept`, `POST /offers/{id}/reject` |
 | Assign | Nearest technicians, assign, or start an offer (`tickets.assign`) | `GET /tickets/{id}/suggestions`, `POST /tickets/{id}/assign`, `POST /tickets/{id}/offer` |
@@ -28,12 +29,11 @@ in mynet-erp `docs/STAFF_APP_API.md`.
 | Sell products | Scan or type a code, price, cash / due / digital (with its TrxID), a client or "new connection" (client ID later) | `GET /sales`, `POST /sales/scan`, `POST /sales`, `POST /sales/{id}/client` |
 | Expense receipt | The expense dialog takes a receipt photo (multipart `receipt`) | `POST /collection/expenses` |
 | Wallet / Expiring / Recharge | Reseller wallet and transactions, own clients running out, recharge after the ERP's quote (TrxID for bKash / Nagad /…) | `/reseller/wallet`, `/reseller/expiring`, `/clients/{id}/recharge-quote`, `/clients/{id}/recharge` |
-| Dashboard | The dashboard boxes this login may see | `GET /dashboard` |
 | HR | Own attendance, ask / cancel leave and advance | `/hr/me`, `/hr/leaves`, `/hr/advances` |
 | My payslips | Own payslips (approved / locked months): earnings, deductions, net, days; the same PDF as the web, shared from the phone | `GET /hr/payslips`, `GET /hr/payslips/{id}/pdf` |
 | Approvals | Handovers sent to you (approve all or part, reject with why) and others' expenses with the receipt photo (approve / reject) | `GET /collection/approvals`, `POST /collection/handovers/{id}/approve|reject`, `POST /collection/expenses/{id}/approve|reject` |
 | Client work | On the client page, each only when the ERP allows it: change package (the cost first), discount, note, SMS, history | `GET /clients/{id}/packages`, `/package-quote`, `/history`; `POST /clients/{id}/package`, `/discount`, `/notes`, `/sms` |
-| Wallet | On the home box: own balance (cash in hand + fund) and its latest lines; with `wallets.view` the staff total and everyone's wallet | `GET /wallet`, `GET /wallets`, `GET /wallets/{user}` |
+| Wallet | On the home page and in the menu: own balance (cash in hand + fund) and its latest lines; with `wallets.view` the staff total and everyone's wallet | `GET /wallet`, `GET /wallets`, `GET /wallets/{user}` |
 | Fund request / send | Ask one person for money or send it; they accept all or part, or reject. An owner chooses the ledger. A push (`fund_request`) opens it | `GET /fund-requests`, `POST /fund-requests`, `POST /fund-requests/{id}/accept`, `/reject`, `/cancel` |
 | New client / contact / new ticket | Quick add (PPPoE, package, optional POP / router), fix phone / address / NID, open a ticket and go to the nearest technicians | `GET /clients/form-options`, `POST /clients`, `PATCH /clients/{id}/contact`, `GET /tickets/options`, `POST /tickets` |
 | Near me with due | From the collect screen: clients with a due near the phone, nearest first | `GET /collection/clients?lat&lng&due_only=1` |
@@ -41,7 +41,12 @@ in mynet-erp `docs/STAFF_APP_API.md`.
 
 `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist` are in git for app id `net.mynet.staff` (Firebase project `mynet-7e283`). The Android file also lists the customer app package. Push stays off if Firebase refuses the token.
 
-Home draws only the screens `GET /me` lists for this login.
+The menu draws only the screens `GET /me` lists for this login.
+
+The look is the ERP's (STF-15): `lib/ui/erp_shell.dart` is the frame of every
+menu page, `lib/ui/features.dart` the menu, `lib/ui/theme.dart` the colours.
+The ERP has no dark theme, so the app has none. With an ERP from before STF-15
+the chart, the bell's number and the client tab counts are simply missing.
 
 ## Security
 

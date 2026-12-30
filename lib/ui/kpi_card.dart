@@ -60,71 +60,95 @@ String kpiValue(Kpi kpi) {
   return kpi.money ? '৳ $text' : text;
 }
 
-/// ERP dashboard card: a light band in the tone colour with the icon and
-/// label, the big number on white below.
-class KpiCard extends StatelessWidget {
-  const KpiCard({super.key, required this.kpi});
+/// The web dashboard's figures: two to a row on one card with hairlines,
+/// a small tinted icon, the label and the number.
+class KpiPanel extends StatelessWidget {
+  const KpiPanel({super.key, required this.kpis});
+  final List<Kpi> kpis;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final perRow = box.maxWidth >= 560 ? 3 : 2;
+        const line = BorderSide(color: ErpColors.slate200);
+        return Column(
+          children: [
+            for (var i = 0; i < kpis.length; i += perRow)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var c = 0; c < perRow; c++)
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: i == 0 ? BorderSide.none : line,
+                              left: c == 0 ? BorderSide.none : line,
+                            ),
+                          ),
+                          child: i + c < kpis.length
+                              ? _KpiCell(kpi: kpis[i + c])
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class _KpiCell extends StatelessWidget {
+  const _KpiCell({required this.kpi});
   final Kpi kpi;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final text = Theme.of(context).textTheme;
     final (icon, tone) = kpiStyle(kpi);
-    final band = dark
-        ? Color.alphaBlend(
-            tone.border.withValues(alpha: 0.18),
-            ErpColors.sidebarBg,
-          )
-        : tone.band;
-    final bandText = dark ? tone.border : tone.text;
-    final bandLine = dark ? tone.border.withValues(alpha: 0.35) : tone.border;
-    return Card(
+    return Padding(
       key: ValueKey('kpi-${kpi.key}'),
-      margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
-              color: band,
-              border: Border(bottom: BorderSide(color: bandLine)),
+              color: tone.band,
+              borderRadius: BorderRadius.circular(6),
             ),
-            child: Row(
+            child: Icon(icon, size: 16, color: tone.text),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, size: 16, color: bandText),
-                const SizedBox(width: 6),
-                Expanded(
+                Text(
+                  kpi.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: ErpColors.slate600),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
-                    kpi.label,
+                    kpiValue(kpi),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: bandText,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13,
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
                     ),
                   ),
                 ),
               ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                kpiValue(kpi),
-                maxLines: 1,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 23,
-                  color: dark ? Colors.white : ErpColors.slate900,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
             ),
           ),
         ],

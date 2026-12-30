@@ -9,6 +9,8 @@ import 'package:mynet_staff/state/field.dart';
 import 'package:mynet_staff/state/providers.dart';
 import 'package:mynet_staff/state/stores.dart';
 import 'package:mynet_staff/ui/collection_screen.dart';
+import 'package:mynet_staff/ui/erp_shell.dart';
+import 'package:mynet_staff/ui/home_screen.dart';
 import 'package:mynet_staff/ui/kpi_card.dart';
 import 'package:mynet_staff/api/work.dart';
 import 'package:mynet_staff/ui/work_screens.dart';
@@ -99,7 +101,11 @@ void main() {
         },
       ),
     });
-    await _pump(tester, erp, const DashboardScreen());
+    await _pump(
+      tester,
+      erp,
+      const ErpScaffold(pageId: homePageId, body: HomeScreen()),
+    );
 
     expect(find.byKey(const ValueKey('kpi-kpi_total')), findsOneWidget);
     expect(find.text('Total clients'), findsOneWidget);

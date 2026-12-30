@@ -139,8 +139,11 @@ class ClientFilterOptions {
     this.packages = const [],
     this.resellers = const [],
     this.sorts = const [],
+    this.directoryCounts = const {},
   });
 
+  /// Clients per directory, as the web tabs show. Empty from an older ERP.
+  final Map<String, int> directoryCounts;
   final List<FilterOption> directories;
   final List<FilterOption> statuses;
   final List<FilterOption> billingPolicies;
@@ -183,6 +186,10 @@ class ClientFilterOptions {
           ),
     ];
     return ClientFilterOptions(
+      directoryCounts: {
+        for (final e in asMap(m['directory_counts']).entries)
+          if (toNum(e.value) != null) e.key: toNum(e.value)!.toInt(),
+      },
       directories: labelled('directories'),
       statuses: labelled('statuses'),
       billingPolicies: labelled('billing_policies'),
