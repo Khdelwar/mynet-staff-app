@@ -9,4 +9,6 @@ class NavTargets {
   static Widget Function(int? offerId, int? ticketId)? offers;
 
   static Widget Function(int conversationId)? chat;
+
+  static Widget Function()? fund;
 }

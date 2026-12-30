@@ -8,6 +8,7 @@ import 'clients.dart';
 import 'collection.dart';
 import 'devices.dart';
 import 'fiber.dart';
+import 'fund.dart';
 import 'duty.dart';
 import 'json.dart';
 import 'models.dart';
@@ -687,6 +688,64 @@ class StaffApi {
       body: {'note': note.trim()},
     );
   }
+
+  // --- Fund request / send (STF-12) --------------------------------------
+
+  Future<FundRequestPage> fundRequests({
+    String tab = 'mine',
+    int page = 1,
+  }) async {
+    final res = await _send(
+      'GET',
+      '/fund-requests',
+      query: {'tab': tab, 'page': page},
+    ) as Response<dynamic>;
+    return FundRequestPage.fromJson(res.data);
+  }
+
+  Future<void> createFundRequest({
+    required bool send,
+    required int toUserId,
+    required num amount,
+    required String requestKey,
+    String? note,
+    int? ledgerId,
+  }) => _send(
+    'POST',
+    '/fund-requests',
+    body: {
+      'type': send ? 'send' : 'request',
+      'to_user_id': toUserId,
+      'amount': amount,
+      'request_key': requestKey,
+      'note': ?_trimmed(note),
+      'ledger_id': ?ledgerId,
+    },
+  );
+
+  Future<void> acceptFundRequest(
+    int id, {
+    required num amount,
+    int? ledgerId,
+    String? note,
+  }) => _send(
+    'POST',
+    '/fund-requests/$id/accept',
+    body: {
+      'amount': amount,
+      'ledger_id': ?ledgerId,
+      'note': ?_trimmed(note),
+    },
+  );
+
+  Future<void> rejectFundRequest(int id, {required String note}) => _send(
+    'POST',
+    '/fund-requests/$id/reject',
+    body: {'note': note.trim()},
+  );
+
+  Future<void> cancelFundRequest(int id) =>
+      _send('POST', '/fund-requests/$id/cancel');
 
   /// Loads a note photo when the public URL refuses an unauthenticated GET.
   /// A 401 here is the file, not the session, so it does not sign the staff out.

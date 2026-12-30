@@ -34,6 +34,8 @@ class PushMessage {
 
   bool get opensOffer => type == 'ticket_offer';
 
+  bool get opensFund => type == 'fund_request';
+
   bool get opensChat => type == 'support_chat' && conversationId != null;
 }
 
