@@ -1759,4 +1759,87 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get walletNone => 'কোনো ওয়ালেট নেই।';
+
+  @override
+  String get clientPackage => 'প্যাকেজ বদল';
+
+  @override
+  String get clientNewPackage => 'নতুন প্যাকেজ';
+
+  @override
+  String get clientPackageUp => 'বকেয়ায় যোগ হবে';
+
+  @override
+  String get clientPackageDown => 'অগ্রিমে জমা হবে';
+
+  @override
+  String get clientDaysLeft => 'বাকি দিন';
+
+  @override
+  String get clientPackageFree => 'এই বদলে কোনো টাকা লাগবে না।';
+
+  @override
+  String get clientNoDowngrade => 'কম দামের প্যাকেজে যাওয়া বন্ধ আছে।';
+
+  @override
+  String get clientDiscount => 'ডিসকাউন্ট';
+
+  @override
+  String get clientDiscountHelp => 'প্রতি বিলে এই টাকা কম ধরা হবে। বন্ধ করতে 0 লিখুন।';
+
+  @override
+  String get clientNote => 'নোট';
+
+  @override
+  String get noteKind => 'ধরন';
+
+  @override
+  String get noteInformation => 'তথ্য';
+
+  @override
+  String get notePromise => 'টাকা দেওয়ার তারিখ';
+
+  @override
+  String get noteComplain => 'অভিযোগ';
+
+  @override
+  String get noteFeedback => 'মতামত';
+
+  @override
+  String get noteOnu => 'ONU ফেরত';
+
+  @override
+  String get noteOther => 'অন্যান্য';
+
+  @override
+  String get clientNeedNote => 'নোট লিখুন।';
+
+  @override
+  String get clientNeedDay => 'তারিখ বাছুন।';
+
+  @override
+  String get clientSms => 'SMS';
+
+  @override
+  String get clientSmsText => 'কী পাঠাবেন';
+
+  @override
+  String get clientSmsSend => 'SMS পাঠান';
+
+  @override
+  String get clientHistory => 'ইতিহাস';
+
+  @override
+  String get historyAccount => 'বিল ও পেমেন্ট';
+
+  @override
+  String get historyActivity => 'কী বদলেছে';
+
+  @override
+  String get historyEmpty => 'এখনো কিছু নেই।';
+
+  @override
+  String clientChangesLeft(String count) {
+    return 'এই মাসে আর $count বার বদলানো যাবে';
+  }
 }

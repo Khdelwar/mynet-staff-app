@@ -246,6 +246,81 @@ class ActionTile extends StatelessWidget {
   }
 }
 
+/// Four small buttons per row on one card.
+class IconTileGrid extends StatelessWidget {
+  const IconTileGrid({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 14),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final perRow = box.maxWidth >= 560 ? 6 : 4;
+          return Wrap(
+            children: [
+              for (final child in children)
+                SizedBox(
+                  width: (box.maxWidth / perRow).floorToDouble(),
+                  child: child,
+                ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class IconTile extends StatelessWidget {
+  const IconTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.section = ErpSection.overview,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final ErpSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+        child: Column(
+          children: [
+            IconChip(icon: icon, tone: section.of(context)),
+            const SizedBox(height: 6),
+            SizedBox(
+              // Two lines for every name, so the rows stay level.
+              height: 36,
+              child: Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class IconChip extends StatelessWidget {
   const IconChip({super.key, required this.icon, required this.tone});
 
