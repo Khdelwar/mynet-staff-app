@@ -14,6 +14,7 @@ import 'package:mynet_staff/state/stores.dart';
 import 'package:mynet_staff/ui/app_shell.dart';
 import 'package:mynet_staff/ui/approvals_screen.dart';
 import 'package:mynet_staff/ui/client_detail_screen.dart';
+import 'package:mynet_staff/ui/client_work_screens.dart';
 import 'package:mynet_staff/ui/clients_screen.dart';
 import 'package:mynet_staff/ui/collection_screen.dart';
 import 'package:mynet_staff/ui/due_list_screen.dart';
@@ -108,7 +109,13 @@ FakeErp _erp() => FakeErp({
   'GET /clients/filters': (_) => (200, {'statuses': [], 'pops': [], 'packages': [], 'sorts': []}),
   'GET /clients/2': (_) => (200, {'client': {..._clients[1], 'router': 'Kolaroa-CCR', 'onu': {'sn': 'HWTC1234ABCD', 'last_rx_dbm': -24.1},
     'open_tickets': [], 'recent_payments': [{'id': 1, 'receipt_no': 'R-000123', 'amount': 600, 'method': 'cash', 'date': '2026-11-15', 'approval_status': 'approved'}],
-    'can': {'recharge': true, 'update': true}}}),
+    'discount': 50, 'nid': '1990123456', 'can': {'recharge': true, 'update': true, 'open_ticket': true, 'change_package': true, 'discount': true, 'note': true, 'sms': true}}}),
+  'GET /clients/2/packages': (_) => (200, {'packages': [{'id': 1, 'name': '20 Mbps', 'price': 600}, {'id': 2, 'name': '30 Mbps', 'price': 800}], 'current_id': 1, 'changes_left': 2, 'downgrade': true}),
+  'GET /clients/2/history': (_) => (200, {'tabs': ['account', 'notes', 'sms', 'activity'], 'lines': [
+    {'date': '2026-12-15', 'title': 'CASH', 'detail': 'পেমেন্ট', 'amount': 600, 'status': 'approved'},
+    {'date': '2026-12-15', 'title': 'INV-00231 15-12-2026 – 14-01-2027', 'detail': 'বিল', 'amount': -600, 'status': 'paid'},
+    {'date': '2026-11-15', 'title': 'BKASH · 9AB12C', 'detail': 'পেমেন্ট', 'amount': 600, 'status': 'approved'},
+  ]}),
   'GET /clients/2/connection': (_) => (200, {'online': false, 'last_disconnect_at': '2026-12-29T23:10:00+06:00', 'disconnects_24h': 3}),
   'GET /duty': (_) => (200, {'on_duty': false, 'interval_seconds': 60}),
   'GET /fund-requests': (_) => (200, {'requests': [{'id': 7, 'type': 'request', 'made_by_me': false, 'from': {'id': 2, 'name': 'Sumon'}, 'to': {'id': 1, 'name': 'Rakib'}, 'amount': 500, 'status': 'pending', 'note': 'ক্যাবল কিনতে', 'can': {'decide': true, 'cancel': false}}],
@@ -143,6 +150,9 @@ void main() {
     '11-duty': (const DutyScreen(), 851),
     '13-wallet': (const WalletScreen(userId: 1, own: true), 851),
     '14-wallets': (const WalletListScreen(), 851),
+    '15-package': (const ChangePackageScreen(clientId: 2, clientName: 'সালমা বেগম'), 851),
+    '16-history': (const ClientHistoryScreen(clientId: 2, clientName: 'সালমা বেগম'), 851),
+    '17-note': (const ClientNoteScreen(clientId: 2, clientName: 'সালমা বেগম'), 851),
     '12-fund': (const FundRequestsScreen(), 851),
   };
 
