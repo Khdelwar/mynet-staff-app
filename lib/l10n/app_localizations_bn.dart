@@ -1684,4 +1684,79 @@ class AppLocalizationsBn extends AppLocalizations {
   String fundYouSent(String amount, String name) {
     return 'আপনি $name-কে ৳$amount পাঠিয়েছেন';
   }
+
+  @override
+  String get homeField => 'মাঠের কাজ';
+
+  @override
+  String get homeMoney => 'টাকা ও বিল';
+
+  @override
+  String get homeCustomers => 'গ্রাহক';
+
+  @override
+  String get homeNetwork => 'নেটওয়ার্ক ও স্টক';
+
+  @override
+  String get homeOffice => 'অফিস';
+
+  @override
+  String get ticketLine => 'লাইনের তথ্য';
+
+  @override
+  String get clientActive => 'চালু';
+
+  @override
+  String get clientExpired => 'মেয়াদ শেষ';
+
+  @override
+  String get clientPartialPaid => 'আংশিক দেওয়া';
+
+  @override
+  String get clientDisabled => 'বন্ধ';
+
+  @override
+  String get clientGraced => 'বাড়তি সময়';
+
+  @override
+  String get clientLeft => 'ছেড়ে গেছেন';
+
+  @override
+  String get clientPending => 'অপেক্ষায়';
+
+  @override
+  String get walletMine => 'আমার ওয়ালেট';
+
+  @override
+  String get walletBalance => 'ওয়ালেটে মোট';
+
+  @override
+  String get walletOfficeOwes => 'অফিসের কাছে পাওনা';
+
+  @override
+  String get walletStaffTotal => 'সব স্টাফের কাছে মোট';
+
+  @override
+  String get walletAll => 'সবার ওয়ালেট';
+
+  @override
+  String get walletCash => 'হাতে নগদ';
+
+  @override
+  String get walletFund => 'ফান্ড';
+
+  @override
+  String get walletFundButton => 'ফান্ড চাই / পাঠাই';
+
+  @override
+  String get walletLines => 'শেষ লেনদেন';
+
+  @override
+  String get walletNoLines => 'এখনো কোনো লেনদেন নেই।';
+
+  @override
+  String get walletSearch => 'নাম বা রোল';
+
+  @override
+  String get walletNone => 'কোনো ওয়ালেট নেই।';
 }

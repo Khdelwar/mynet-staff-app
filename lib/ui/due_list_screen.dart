@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/collection.dart';
 import '../api/staff_api.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
-import 'collection_screen.dart';
 import 'common.dart';
 
 class DueListScreen extends ConsumerStatefulWidget {
@@ -84,6 +84,7 @@ class _DueListScreenState extends ConsumerState<DueListScreen> {
           Expanded(
             child: ListView(
               key: const ValueKey('due-list'),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 if (_error != null)
                   MessageBanner(
@@ -92,11 +93,34 @@ class _DueListScreenState extends ConsumerState<DueListScreen> {
                   ),
                 if (_clients.isEmpty && !_loading) MessageBanner(l.dueEmpty),
                 for (final client in _clients)
-                  ListTile(
+                  Card(
                     key: ValueKey('due-${client.id}'),
-                    title: Text(client.name ?? '—'),
-                    subtitle: Text(client.code ?? ''),
-                    trailing: Text(shownAmount(client.due)),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      title: Text(client.name ?? '—'),
+                      subtitle: Text(client.code ?? ''),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            taka(client.due),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                          ),
+                          if (client.phone != null)
+                            IconButton(
+                              tooltip: l.ticketCall,
+                              onPressed: () => launchUrl(
+                                Uri(scheme: 'tel', path: client.phone),
+                              ),
+                              icon: const Icon(Icons.call),
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 if (_loading)
                   const Padding(

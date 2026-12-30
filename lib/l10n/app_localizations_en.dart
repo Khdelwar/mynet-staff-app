@@ -1690,4 +1690,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String fundYouSent(String amount, String name) {
     return 'You sent ৳$amount to $name';
   }
+
+  @override
+  String get homeField => 'Field work';
+
+  @override
+  String get homeMoney => 'Money';
+
+  @override
+  String get homeCustomers => 'Customers';
+
+  @override
+  String get homeNetwork => 'Network and stock';
+
+  @override
+  String get homeOffice => 'Office';
+
+  @override
+  String get ticketLine => 'Line details';
+
+  @override
+  String get clientActive => 'Active';
+
+  @override
+  String get clientExpired => 'Expired';
+
+  @override
+  String get clientPartialPaid => 'Partly paid';
+
+  @override
+  String get clientDisabled => 'Disabled';
+
+  @override
+  String get clientGraced => 'Extra time';
+
+  @override
+  String get clientLeft => 'Left';
+
+  @override
+  String get clientPending => 'Pending';
+
+  @override
+  String get walletMine => 'My wallet';
+
+  @override
+  String get walletBalance => 'Total in the wallet';
+
+  @override
+  String get walletOfficeOwes => 'Office owes';
+
+  @override
+  String get walletStaffTotal => 'With all staff';
+
+  @override
+  String get walletAll => 'Everyone\'s wallet';
+
+  @override
+  String get walletCash => 'Cash in hand';
+
+  @override
+  String get walletFund => 'Fund';
+
+  @override
+  String get walletFundButton => 'Ask / send fund';
+
+  @override
+  String get walletLines => 'Latest lines';
+
+  @override
+  String get walletNoLines => 'No lines yet.';
+
+  @override
+  String get walletSearch => 'Name or role';
+
+  @override
+  String get walletNone => 'No wallet found.';
 }

@@ -190,7 +190,7 @@ class _FundRequestsScreenState extends ConsumerState<FundRequestsScreen> {
   }
 
   Widget _card(AppLocalizations l, FundRequestItem item) {
-    final amount = shownAmount(item.amount);
+    final amount = item.amount == null ? '—' : groupAmount(item.amount!);
     final other = (item.madeByMe ? item.to : item.from) ?? '—';
     final headline = switch ((item.madeByMe, item.isSend)) {
       (true, true) => l.fundYouSent(amount, other),

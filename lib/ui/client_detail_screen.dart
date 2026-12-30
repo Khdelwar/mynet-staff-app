@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'clients_screen.dart';
 import 'common.dart';
+import 'ticket_labels.dart';
 import 'support_screens.dart';
 import 'work_screens.dart';
 
@@ -85,8 +86,18 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
     String? value,
     ClientDetail client,
   ) {
-    final row = InfoRow(client.canUpdate ? '$label ✎' : label, value);
-    if (!client.canUpdate) return row;
+    if (!client.canUpdate) return InfoRow(label, value);
+    final row = Row(
+      children: [
+        Expanded(child: InfoRow(label, value)),
+        const SizedBox(width: 6),
+        Icon(
+          Icons.edit_outlined,
+          size: 16,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ],
+    );
     return InkWell(
       key: ValueKey('edit-$field'),
       onTap: () async {
@@ -101,6 +112,48 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
         if (saved) await _load();
       },
       child: row,
+    );
+  }
+
+  Widget _summary(AppLocalizations l, ClientRow row) {
+    final text = Theme.of(context).textTheme;
+    final due = row.due ?? 0;
+    return SectionCard(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(row.code ?? '—', style: text.bodyMedium),
+                  const SizedBox(height: 6),
+                  if (row.status != null)
+                    StatusBadge(
+                      clientStatusLabel(l, row.status),
+                      tone: clientStatusTone(row.status),
+                    ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  due > 0 ? l.clientsDue : l.clientsAdvance,
+                  style: text.bodySmall,
+                ),
+                Text(
+                  taka(due > 0 ? due : row.advance),
+                  style: text.headlineSmall?.copyWith(
+                    color: due > 0 ? Theme.of(context).colorScheme.error : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -122,57 +175,12 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                     errorText(l, _error!, l.errGeneric),
                     tone: BannerTone.error,
                   ),
-                if (row != null) ...[
-                  SectionCard(
-                    children: [
-                      InfoRow(l.clientsCode, row.code),
-                      _contactRow(l.mobile, 'phone', row.phone, client!),
-                      _contactRow(
-                        l.clientsAddress,
-                        'address',
-                        row.address,
-                        client,
-                      ),
-                      InfoRow(l.clientsStatus, row.status),
-                      InfoRow(l.clientsPackage, row.packageName),
-                      InfoRow(l.clientsPrice, erpAmount(row.packagePrice)),
-                      InfoRow(l.clientsExpiry, row.expiryDate),
-                      InfoRow(l.clientsDue, erpAmount(row.due)),
-                      InfoRow(l.clientsAdvance, erpAmount(row.advance)),
-                      InfoRow(l.clientsBalance, erpAmount(row.balance)),
-                      InfoRow(l.clientsPppoe, client.pppoeUsername),
-                      _contactRow(l.clientsNid, 'nid', client.nid, client),
-                      InfoRow(l.clientsPop, client.pop),
-                      InfoRow(l.clientsRouter, client.router),
-                      InfoRow(l.clientsOnu, client.onuSn),
-                      InfoRow(l.clientsRx, erpAmount(client.lastRxDbm)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    key: const ValueKey('client-connection'),
-                    onPressed: _checking ? null : _connectionCheck,
-                    icon: const Icon(Icons.wifi_tethering),
-                    label: Text(l.clientsConnection),
-                  ),
-                  if (client.canOpenTicket)
-                    OutlinedButton.icon(
-                      key: const ValueKey('client-new-ticket'),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NewTicketScreen(
-                            clientId: row.id,
-                            clientName: row.name ?? '',
-                          ),
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_task),
-                      label: Text(l.supportNewTicket),
-                    ),
+                if (client != null && row != null) ...[
+                  _summary(l, row),
                   if (_canRecharge(
                     ref.watch(authProvider.select((a) => a.user)),
                   ))
-                    FilledButton.tonalIcon(
+                    FilledButton.icon(
                       key: const ValueKey('client-recharge'),
                       onPressed: () async {
                         final done = await Navigator.of(context).push<bool>(
@@ -188,6 +196,13 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                       icon: const Icon(Icons.autorenew),
                       label: Text(l.workRecharge),
                     ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey('client-connection'),
+                    onPressed: _checking ? null : _connectionCheck,
+                    icon: const Icon(Icons.wifi_tethering),
+                    label: Text(l.clientsConnection),
+                  ),
                   if (_connection != null) ...[
                     const SizedBox(height: 8),
                     MessageBanner(
@@ -201,6 +216,52 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                     if (_connection!.disconnects24h != null)
                       Text(l.clientsDisconnects(_connection!.disconnects24h!)),
                   ],
+                  const SizedBox(height: 8),
+                  if (client.canOpenTicket)
+                    OutlinedButton.icon(
+                      key: const ValueKey('client-new-ticket'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => NewTicketScreen(
+                            clientId: row.id,
+                            clientName: row.name ?? '',
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add_task),
+                      label: Text(l.supportNewTicket),
+                    ),
+                  const SizedBox(height: 16),
+                  SectionCard(
+                    children: [
+                      InfoRow(l.clientsPackage, row.packageName),
+                      InfoRow(l.clientsPrice, taka(row.packagePrice)),
+                      InfoRow(l.clientsExpiry, row.expiryDate),
+                      InfoRow(l.clientsBalance, taka(row.balance)),
+                    ],
+                  ),
+                  SectionCard(
+                    children: [
+                      _contactRow(l.mobile, 'phone', row.phone, client),
+                      _contactRow(
+                        l.clientsAddress,
+                        'address',
+                        row.address,
+                        client,
+                      ),
+                      _contactRow(l.clientsNid, 'nid', client.nid, client),
+                    ],
+                  ),
+                  SectionCard(
+                    title: l.ticketLine,
+                    children: [
+                      InfoRow(l.clientsPppoe, client.pppoeUsername),
+                      InfoRow(l.clientsPop, client.pop),
+                      InfoRow(l.clientsRouter, client.router),
+                      InfoRow(l.clientsOnu, client.onuSn),
+                      InfoRow(l.clientsRx, erpAmount(client.lastRxDbm)),
+                    ],
+                  ),
                   if (client.openTickets.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -211,7 +272,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(ticket.subject ?? '—'),
-                        subtitle: Text(ticket.status ?? ''),
+                        subtitle: Text(statusLabel(l, ticket.status)),
                       ),
                   ],
                   if (client.recentPayments.isNotEmpty) ...[
@@ -226,7 +287,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                         title: Text(payment.receiptNo ?? '—'),
                         subtitle: Text(
                           [
-                            erpAmount(payment.amount),
+                            taka(payment.amount),
                             payment.approvalStatus,
                           ].whereType<String>().join(' · '),
                         ),

@@ -18,6 +18,7 @@ import 'stock.dart';
 import 'staff_map.dart';
 import 'tickets.dart';
 import 'work.dart';
+import 'wallet.dart';
 
 /// A failed ERP call. [status] is 0 when the server was not reached.
 class ApiException implements Exception {
@@ -687,6 +688,34 @@ class StaffApi {
       '/collection/handovers/$id/reject',
       body: {'note': note.trim()},
     );
+  }
+
+  // --- Wallet (STF-13) ---------------------------------------------------
+
+  Future<WalletSummary> walletSummary() async {
+    final res = await _send('GET', '/wallet') as Response<dynamic>;
+    return WalletSummary.fromJson(res.data);
+  }
+
+  Future<List<Wallet>> wallets(String q) async {
+    final res = await _send(
+      'GET',
+      '/wallets',
+      query: {if (q.isNotEmpty) 'q': q},
+    ) as Response<dynamic>;
+    return [
+      for (final row in listFrom(res.data, const ['wallets']))
+        Wallet.fromJson(row),
+    ];
+  }
+
+  Future<WalletStatement> wallet(int userId, {required String lang}) async {
+    final res = await _send(
+      'GET',
+      '/wallets/$userId',
+      query: {'lang': lang},
+    ) as Response<dynamic>;
+    return WalletStatement.fromJson(res.data);
   }
 
   // --- Fund request / send (STF-12) --------------------------------------

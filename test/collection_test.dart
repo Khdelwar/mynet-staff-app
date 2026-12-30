@@ -105,8 +105,8 @@ void main() {
       ),
     });
     await _pump(tester, erp, const CollectionScreen());
-    expect(find.text('1500'), findsWidgets);
-    expect(find.text('2300'), findsNothing);
+    expect(find.text('৳ 1,500'), findsWidgets);
+    expect(find.text('৳ 2,300'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('collect-cash')));
     await tester.pumpAndSettle();
@@ -153,7 +153,7 @@ void main() {
     });
     await _pump(tester, erp, const DueListScreen());
     expect(find.text('Karim'), findsOneWidget);
-    expect(find.text('600'), findsOneWidget);
+    expect(find.text('৳ 600'), findsOneWidget);
   });
 
   testWidgets('save never does nothing: it says what is missing, then saved', (
