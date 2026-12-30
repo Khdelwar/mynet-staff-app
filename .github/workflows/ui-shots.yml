@@ -1,0 +1,30 @@
+name: UI shots
+
+# Pictures of the screens with made-up data, for design work. Only on this
+# branch; uses no secrets. The pictures go to the claude/ui-shots-out branch.
+on:
+  push:
+    branches: [claude/ui-shots]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --update-goldens test_shots 2>&1 | tee shots.log
+        continue-on-error: true
+      - run: |
+          mkdir -p /tmp/out && cp shots.log /tmp/out/ && cp test_shots/out/*.png /tmp/out/ || true
+          cd /tmp/out && git init -q -b out && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "UI shots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:claude/ui-shots-out
