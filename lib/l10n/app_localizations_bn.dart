@@ -1581,4 +1581,107 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get fiberPlanned => 'পরিকল্পনায়';
+
+  @override
+  String get featureFund => 'ফান্ড চাওয়া / পাঠানো';
+
+  @override
+  String get fundNew => 'নতুন';
+
+  @override
+  String get fundTabMine => 'আমার অপেক্ষায়';
+
+  @override
+  String get fundTabSent => 'আগের সব';
+
+  @override
+  String get fundEmpty => 'কিছু নেই।';
+
+  @override
+  String get fundMore => 'আরও দেখুন';
+
+  @override
+  String get fundAsk => 'টাকা চাই';
+
+  @override
+  String get fundSend => 'টাকা পাঠাই';
+
+  @override
+  String get fundPerson => 'মানুষ বাছুন';
+
+  @override
+  String get fundAmount => 'টাকা';
+
+  @override
+  String get fundNote => 'নোট (কিসের জন্য)';
+
+  @override
+  String get fundSubmit => 'অনুমোদনে পাঠান';
+
+  @override
+  String get fundHelp => 'ওই মানুষ গ্রহণ না করা পর্যন্ত টাকা নড়বে না।';
+
+  @override
+  String get fundSaved => 'পাঠানো হয়েছে। তাঁর উত্তরের অপেক্ষায়।';
+
+  @override
+  String get fundAccept => 'গ্রহণ';
+
+  @override
+  String get fundTakeBack => 'ফিরিয়ে নিন';
+
+  @override
+  String get fundReason => 'তাঁর নোট';
+
+  @override
+  String get fundLedgerFrom => 'কোথা থেকে দেবেন';
+
+  @override
+  String get fundLedgerInto => 'কোথায় নেবেন';
+
+  @override
+  String get fundNeedPerson => 'আগে মানুষ বাছুন।';
+
+  @override
+  String get fundNeedAmount => 'কত টাকা লিখুন।';
+
+  @override
+  String get fundNeedLedger => 'লেজার বাছুন।';
+
+  @override
+  String get fundPending => 'অপেক্ষায়';
+
+  @override
+  String get fundApproved => 'গ্রহণ হয়েছে';
+
+  @override
+  String get fundRejected => 'বাতিল';
+
+  @override
+  String get fundCancelled => 'ফিরিয়ে নেওয়া';
+
+  @override
+  String fundPartial(String amount) {
+    return 'আংশিক গ্রহণ: ৳$amount';
+  }
+
+  @override
+  String fundAsksYou(String amount, String name) {
+    return '$name আপনার কাছে ৳$amount চেয়েছেন';
+  }
+
+  @override
+  String fundSendsYou(String amount, String name) {
+    return '$name আপনাকে ৳$amount পাঠাচ্ছেন';
+  }
+
+  @override
+  String fundYouAsked(String amount, String name) {
+    return 'আপনি $name-এর কাছে ৳$amount চেয়েছেন';
+  }
+
+  @override
+  String fundYouSent(String amount, String name) {
+    return 'আপনি $name-কে ৳$amount পাঠিয়েছেন';
+  }
 }

@@ -45,7 +45,11 @@ class _AppShellState extends ConsumerState<AppShell>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(text),
-          action: message.opensTicket || message.opensOffer || message.opensChat
+          action:
+              message.opensTicket ||
+                  message.opensOffer ||
+                  message.opensChat ||
+                  message.opensFund
               ? SnackBarAction(
                   label: l.pushOpen,
                   onPressed: () => _open(message),
@@ -78,6 +82,10 @@ class _AppShellState extends ConsumerState<AppShell>
           PushOfferPage(offerId: message.offerId, ticketId: message.ticketId);
     } else if (message.opensChat) {
       final opened = NavTargets.chat?.call(message.conversationId!);
+      if (opened == null) return;
+      page = opened;
+    } else if (message.opensFund) {
+      final opened = NavTargets.fund?.call();
       if (opened == null) return;
       page = opened;
     } else {

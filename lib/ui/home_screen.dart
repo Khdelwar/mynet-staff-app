@@ -14,6 +14,7 @@ import 'due_list_screen.dart';
 import 'common.dart';
 import 'duty_screen.dart';
 import 'fiber_map_screen.dart';
+import 'fund_requests_screen.dart';
 import 'offers_screen.dart';
 import 'olt_screens.dart';
 import 'stock_screen.dart';
@@ -105,6 +106,16 @@ final features = <Feature>[
     also: const ['approvals.cash', 'approvals.collections', 'ledger.approve'],
     open: _openApprovals,
     section: ErpSection.approvals,
+  ),
+  // STF-12: the web Fund request / send page's permissions.
+  Feature(
+    'fund.transfer',
+    Icons.swap_horiz,
+    (l) => l.featureFund,
+    screen: 'fund_requests',
+    also: const ['fund.view', 'ledger.imran.view', 'ledger.milon.view'],
+    open: _openFund,
+    section: ErpSection.accounts,
   ),
   Feature(
     'tickets.view',
@@ -276,6 +287,8 @@ Widget _openCollection(BuildContext context) => const CollectionScreen();
 
 Widget _openApprovals(BuildContext context) => const ApprovalsScreen();
 
+Widget _openFund(BuildContext context) => const FundRequestsScreen();
+
 Widget _openDueList(BuildContext context) => const DueListScreen();
 
 List<Feature> featuresFor(StaffUser user) => [
@@ -299,6 +312,10 @@ class HomeScreen extends ConsumerWidget {
     final canChat =
         user != null &&
         features.any((f) => f.screen == 'support_chat' && f.allowed(user));
+    final canFund =
+        user != null &&
+        features.any((f) => f.screen == 'fund_requests' && f.allowed(user));
+    NavTargets.fund = canFund ? () => const FundRequestsScreen() : null;
     NavTargets.ticket = canTickets
         ? (id) => TicketDetailScreen(ticketId: id)
         : null;
