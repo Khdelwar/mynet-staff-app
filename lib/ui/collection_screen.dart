@@ -13,6 +13,7 @@ import '../state/field.dart';
 import '../state/providers.dart';
 import 'approvals_screen.dart';
 import 'common.dart';
+import 'theme.dart';
 
 String shownAmount(num? value) {
   if (value == null) return '—';
@@ -220,35 +221,6 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     if (mounted) await _load();
   }
 
-  Widget _action({
-    required String key,
-    required IconData icon,
-    required String label,
-    required VoidCallback? onPressed,
-    bool filled = false,
-  }) {
-    final child = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Text(label, style: const TextStyle(fontSize: 16)),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: filled
-          ? FilledButton.icon(
-              key: ValueKey(key),
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: child,
-            )
-          : OutlinedButton.icon(
-              key: ValueKey(key),
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: child,
-            ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -285,57 +257,56 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                   summary.holdMessage ?? l.collectionHold,
                   tone: BannerTone.warning,
                 ),
-              SectionCard(
+              AmountHero(
+                label: l.collectionInHand,
+                value: taka(summary.inHand),
+                stats: [
+                  (l.collectionToday, taka(summary.collectedToday)),
+                  (l.collectionNotHanded, taka(summary.notHandedOver)),
+                  (l.collectionExpenseLeft, taka(summary.expenseAvailable)),
+                ],
+              ),
+              _TileGrid(
                 children: [
-                  InfoRow(
-                    l.collectionToday,
-                    shownAmount(summary.collectedToday),
-                  ),
-                  InfoRow(l.collectionInHand, shownAmount(summary.inHand)),
-                  InfoRow(
-                    l.collectionNotHanded,
-                    shownAmount(summary.notHandedOver),
-                  ),
-                  InfoRow(
-                    l.collectionExpenseLeft,
-                    shownAmount(summary.expenseAvailable),
-                  ),
+                  if (summary.canCash)
+                    ActionTile(
+                      key: const ValueKey('collect-cash'),
+                      icon: Icons.payments_outlined,
+                      label: l.collectionCash,
+                      section: ErpSection.billing,
+                      onTap: summary.holdBlocked
+                          ? null
+                          : () => _openCollect(cash: true),
+                    ),
+                  if (summary.canGateway)
+                    ActionTile(
+                      key: const ValueKey('collect-gateway'),
+                      icon: Icons.phone_android_outlined,
+                      label: l.collectionGateway,
+                      section: ErpSection.customers,
+                      onTap: () => _openCollect(cash: false),
+                    ),
+                  if (summary.canExpense)
+                    ActionTile(
+                      key: const ValueKey('collect-expense'),
+                      icon: Icons.receipt_long_outlined,
+                      label: l.collectionExpense,
+                      section: ErpSection.hr,
+                      onTap: () => _moneyDialog(expense: true),
+                    ),
+                  if (summary.canHandover)
+                    ActionTile(
+                      key: const ValueKey('collect-handover'),
+                      icon: Icons.move_to_inbox_outlined,
+                      label: l.collectionHandover,
+                      section: ErpSection.accounts,
+                      onTap: () => _moneyDialog(expense: false),
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
-              if (summary.canCash)
-                _action(
-                  key: 'collect-cash',
-                  icon: Icons.payments_outlined,
-                  label: l.collectionCash,
-                  filled: true,
-                  onPressed: summary.holdBlocked
-                      ? null
-                      : () => _openCollect(cash: true),
-                ),
-              if (summary.canGateway)
-                _action(
-                  key: 'collect-gateway',
-                  icon: Icons.phone_android_outlined,
-                  label: l.collectionGateway,
-                  onPressed: () => _openCollect(cash: false),
-                ),
-              if (summary.canExpense)
-                _action(
-                  key: 'collect-expense',
-                  icon: Icons.receipt_long_outlined,
-                  label: l.collectionExpense,
-                  onPressed: () => _moneyDialog(expense: true),
-                ),
-              if (summary.canHandover)
-                _action(
-                  key: 'collect-handover',
-                  icon: Icons.move_to_inbox_outlined,
-                  label: l.collectionHandover,
-                  onPressed: () => _moneyDialog(expense: false),
-                ),
               if (canApprove)
-                TextButton(
+                OutlinedButton(
                   key: const ValueKey('open-approvals'),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -350,6 +321,34 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       ),
     );
   }
+}
+
+/// Two tiles per row, both as tall as the taller one.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < children.length; i += 2)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: children[i]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: i + 1 < children.length
+                    ? children[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
 }
 
 class CollectScreen extends ConsumerStatefulWidget {
@@ -603,7 +602,7 @@ class _CollectScreenState extends ConsumerState<CollectScreen> {
             InfoRow(l.collectionReceipt, receipt.receiptNo),
             if (receipt.clientName != null)
               InfoRow(l.supportClient, receipt.clientName),
-            InfoRow(l.collectionAmount, '৳ ${shownAmount(receipt.amount)}'),
+            InfoRow(l.collectionAmount, taka(receipt.amount)),
             if (receipt.method != null) InfoRow(l.workMethod, receipt.method),
             InfoRow(l.collectionApproval, _status(l, receipt.approvalStatus)),
             InfoRow(
@@ -649,7 +648,7 @@ class _CollectScreenState extends ConsumerState<CollectScreen> {
           [
             client.code,
             if (client.due != null)
-              '${l.collectionDue} ৳ ${shownAmount(client.due)}',
+              '${l.collectionDue} ${taka(client.due)}',
           ].whereType<String>().join(' · '),
         ),
         trailing: TextButton(
@@ -717,7 +716,7 @@ class _CollectScreenState extends ConsumerState<CollectScreen> {
             [
               client.code,
               if (client.due != null)
-                '${l.collectionDue} ৳ ${shownAmount(client.due)}',
+                '${l.collectionDue} ${taka(client.due)}',
               if (client.distanceM != null)
                 l.collectionMetres(client.distanceM!.round()),
             ].whereType<String>().join(' · '),

@@ -11,6 +11,7 @@ import 'client_detail_screen.dart';
 import 'common.dart';
 import 'support_screens.dart';
 import 'theme.dart';
+import 'ticket_labels.dart';
 
 /// What the ERP sent. Display only — the app does not add due and advance.
 String erpAmount(num? value) {
@@ -155,19 +156,70 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
     await _load(reset: true);
   }
 
-  String _subtitle(AppLocalizations l, ClientRow client) {
-    final status =
-        _options?.statusLabel(client.displayStatus) ?? client.displayStatus;
-    return [
+  Widget _row(AppLocalizations l, ClientRow client) {
+    final theme = Theme.of(context);
+    final raw = client.displayStatus;
+    // The ERP's own words for the status when it sent them.
+    final sent = _options?.statusLabel(raw);
+    final status = sent == null || sent == raw
+        ? clientStatusLabel(l, raw)
+        : sent;
+    final due = client.due ?? 0;
+    final about = [
       client.code,
-      if (client.pppoe != null && client.pppoe != client.code) client.pppoe,
-      client.phone,
-      if (status != null && status.isNotEmpty) status,
-      if (client.isVip) 'VIP',
-      if (client.due != null && client.due! > 0)
-        '${l.collectionDue} ৳ ${erpAmount(client.due)}',
+      if (client.pppoe != client.code) client.pppoe,
       client.pop,
     ].whereType<String>().where((t) => t.isNotEmpty).join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (client.seenOnline != null) ...[
+                Icon(
+                  client.seenOnline! ? Icons.circle : Icons.circle_outlined,
+                  size: 11,
+                  color: client.seenOnline!
+                      ? ErpColors.accent600
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text(
+                  client.name ?? client.code ?? '—',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              if (due > 0)
+                Text(
+                  taka(due),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(about, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (status.isNotEmpty)
+                StatusBadge(status, tone: clientStatusTone(client.status)),
+              if (client.isVip) const StatusBadge('VIP', tone: BadgeTone.info),
+              if (client.phone != null)
+                Text(client.phone!, style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -287,21 +339,9 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
                     Card(
                       key: ValueKey('client-${client.id}'),
                       margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        title: Text(client.name ?? client.code ?? '—'),
-                        subtitle: Text(_subtitle(l, client)),
-                        trailing: client.seenOnline == null
-                            ? null
-                            : Icon(
-                                client.seenOnline!
-                                    ? Icons.circle
-                                    : Icons.circle_outlined,
-                                size: 12,
-                                color: client.seenOnline!
-                                    ? ErpColors.accent600
-                                    : null,
-                              ),
+                      child: InkWell(
                         onTap: () => _open(client.id),
+                        child: _row(l, client),
                       ),
                     ),
                   if (_loading)

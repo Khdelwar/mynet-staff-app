@@ -88,6 +88,7 @@ class InfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
+            flex: 2,
             child: Text(
               label,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -96,7 +97,8 @@ class InfoRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Flexible(
+          Expanded(
+            flex: 3,
             child: Text(
               value == null || value!.isEmpty ? '—' : value!,
               textAlign: TextAlign.end,
@@ -109,6 +111,162 @@ class InfoRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 12500 → `12,500`; paisa only when there is any.
+String groupAmount(num value) {
+  final whole = value == value.roundToDouble();
+  final text = value.abs().toStringAsFixed(whole ? 0 : 2);
+  final parts = text.split('.');
+  final grouped = parts.first.replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+$)'),
+    (_) => ',',
+  );
+  return [grouped, ...parts.skip(1)].join('.');
+}
+
+/// Money as staff read it: `৳ 12,500`, `-৳ 600`.
+String taka(num? value) {
+  if (value == null) return '—';
+  return '${value < 0 ? '-' : ''}৳ ${groupAmount(value)}';
+}
+
+/// The big figure of a page on the brand green, small ones under it.
+class AmountHero extends StatelessWidget {
+  const AmountHero({
+    super.key,
+    required this.label,
+    required this.value,
+    this.stats = const [],
+  });
+
+  final String label;
+  final String value;
+  final List<(String, String)> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    const soft = ErpColors.accent100;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: brandPanel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(label, style: text.bodyMedium?.copyWith(color: soft)),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: text.headlineMedium?.copyWith(
+              color: Colors.white,
+              fontSize: 32,
+            ),
+          ),
+          if (stats.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (name, amount) in stats)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          amount,
+                          style: text.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(name, style: text.bodySmall?.copyWith(color: soft)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+const brandPanel = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [ErpColors.accent700, ErpColors.accent900],
+  ),
+  borderRadius: BorderRadius.all(Radius.circular(12)),
+);
+
+/// A tap target with its icon above the words, for the main jobs of a page.
+class ActionTile extends StatelessWidget {
+  const ActionTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.section = ErpSection.overview,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final ErpSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = section.of(context);
+    return Opacity(
+      opacity: onTap == null ? 0.45 : 1,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            child: Column(
+              children: [
+                IconChip(icon: icon, tone: tone),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class IconChip extends StatelessWidget {
+  const IconChip({super.key, required this.icon, required this.tone});
+
+  final IconData icon;
+  final ({Color bg, Color bgEnd, Color border, Color fg, Color chip}) tone;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 46,
+    height: 46,
+    decoration: BoxDecoration(
+      color: tone.bgEnd,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [tone.bg, tone.bgEnd],
+      ),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Icon(icon, color: tone.fg, size: 23),
+  );
 }
 
 enum BannerTone { info, success, warning, error }

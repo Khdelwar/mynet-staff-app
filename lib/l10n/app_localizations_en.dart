@@ -1690,4 +1690,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String fundYouSent(String amount, String name) {
     return 'You sent ৳$amount to $name';
   }
+
+  @override
+  String get homeField => 'Field work';
+
+  @override
+  String get homeMoney => 'Money';
+
+  @override
+  String get homeCustomers => 'Customers';
+
+  @override
+  String get homeNetwork => 'Network and stock';
+
+  @override
+  String get homeOffice => 'Office';
+
+  @override
+  String get ticketLine => 'Line details';
+
+  @override
+  String get clientActive => 'Active';
+
+  @override
+  String get clientExpired => 'Expired';
+
+  @override
+  String get clientPartialPaid => 'Partly paid';
+
+  @override
+  String get clientDisabled => 'Disabled';
+
+  @override
+  String get clientGraced => 'Extra time';
+
+  @override
+  String get clientLeft => 'Left';
+
+  @override
+  String get clientPending => 'Pending';
 }

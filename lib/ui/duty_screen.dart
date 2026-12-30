@@ -228,7 +228,6 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                         l.dutyHours,
                         '${duty.tracking.dutyStart}–${duty.tracking.dutyEnd}',
                       ),
-                      InfoRow(l.dutyTimezone, duty.tracking.timezone),
                       if (duty.session != null)
                         InfoRow(
                           l.dutyDistance,

@@ -3247,6 +3247,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You sent ৳{amount} to {name}'**
   String fundYouSent(String amount, String name);
+
+  /// No description provided for @homeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field work'**
+  String get homeField;
+
+  /// No description provided for @homeMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get homeMoney;
+
+  /// No description provided for @homeCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get homeCustomers;
+
+  /// No description provided for @homeNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network and stock'**
+  String get homeNetwork;
+
+  /// No description provided for @homeOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get homeOffice;
+
+  /// No description provided for @ticketLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line details'**
+  String get ticketLine;
+
+  /// No description provided for @clientActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get clientActive;
+
+  /// No description provided for @clientExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get clientExpired;
+
+  /// No description provided for @clientPartialPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly paid'**
+  String get clientPartialPaid;
+
+  /// No description provided for @clientDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get clientDisabled;
+
+  /// No description provided for @clientGraced.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra time'**
+  String get clientGraced;
+
+  /// No description provided for @clientLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get clientLeft;
+
+  /// No description provided for @clientPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get clientPending;
 }
 
 class _AppLocalizationsDelegate

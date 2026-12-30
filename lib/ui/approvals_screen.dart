@@ -153,10 +153,19 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     );
   }
 
+  Widget _who(String? name, num? amount) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(child: Text(name ?? '—', style: text.titleMedium)),
+        Text(taka(amount), style: text.titleLarge),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final title = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
       appBar: AppBar(title: Text(l.featureApprovals)),
       body: RefreshIndicator(
@@ -179,27 +188,39 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
               MessageBanner(l.approvalsEmpty)
             else ...[
               if (_handovers.isNotEmpty)
-                Text(l.approvalsHandovers, style: title),
+                SectionLabel(l.approvalsHandovers),
               for (final item in _handovers)
                 Card(
                   key: ValueKey('handover-${item.id}'),
-                  child: ListTile(
-                    title: Text(item.collector ?? '—'),
-                    subtitle: Text(shownAmount(item.amount)),
-                    trailing: Wrap(
-                      spacing: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        OutlinedButton(
-                          key: ValueKey('reject-${item.id}'),
-                          onPressed: _busy ? null : () => _rejectHandover(item),
-                          child: Text(l.approvalsReject),
-                        ),
-                        FilledButton(
-                          key: ValueKey('approve-${item.id}'),
-                          onPressed: _busy || item.amount == null
-                              ? null
-                              : () => _approveHandover(item),
-                          child: Text(l.approvalsApprove),
+                        _who(item.collector, item.amount),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                key: ValueKey('reject-${item.id}'),
+                                onPressed: _busy
+                                    ? null
+                                    : () => _rejectHandover(item),
+                                child: Text(l.approvalsReject),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: FilledButton(
+                                key: ValueKey('approve-${item.id}'),
+                                onPressed: _busy || item.amount == null
+                                    ? null
+                                    : () => _approveHandover(item),
+                                child: Text(l.approvalsApprove),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -207,7 +228,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                 ),
               if (_expenses.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(l.approvalsExpenses, style: title),
+                SectionLabel(l.approvalsExpenses),
               ],
               for (final item in _expenses)
                 Card(
@@ -217,9 +238,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          '${item.collector ?? '—'} · ${shownAmount(item.amount)}',
-                        ),
+                        _who(item.collector, item.amount),
                         if (item.note != null) Text(item.note!),
                         if (item.receiptUrl != null) ...[
                           const SizedBox(height: 8),
