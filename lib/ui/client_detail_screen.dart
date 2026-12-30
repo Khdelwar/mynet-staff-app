@@ -175,7 +175,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                     errorText(l, _error!, l.errGeneric),
                     tone: BannerTone.error,
                   ),
-                if (row != null) ...[
+                if (client != null && row != null) ...[
                   _summary(l, row),
                   if (_canRecharge(
                     ref.watch(authProvider.select((a) => a.user)),
@@ -242,7 +242,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                   ),
                   SectionCard(
                     children: [
-                      _contactRow(l.mobile, 'phone', row.phone, client!),
+                      _contactRow(l.mobile, 'phone', row.phone, client),
                       _contactRow(
                         l.clientsAddress,
                         'address',
