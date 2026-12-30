@@ -3397,6 +3397,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No wallet found.'**
   String get walletNone;
+
+  /// No description provided for @clientPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change package'**
+  String get clientPackage;
+
+  /// No description provided for @clientNewPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'New package'**
+  String get clientNewPackage;
+
+  /// No description provided for @clientPackageUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the due'**
+  String get clientPackageUp;
+
+  /// No description provided for @clientPackageDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to the advance'**
+  String get clientPackageDown;
+
+  /// No description provided for @clientDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left'**
+  String get clientDaysLeft;
+
+  /// No description provided for @clientPackageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'No money moves for this change.'**
+  String get clientPackageFree;
+
+  /// No description provided for @clientNoDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'A cheaper package is not allowed.'**
+  String get clientNoDowngrade;
+
+  /// No description provided for @clientDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get clientDiscount;
+
+  /// No description provided for @clientDiscountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off the bill every time. Write 0 to stop it.'**
+  String get clientDiscountHelp;
+
+  /// No description provided for @clientNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get clientNote;
+
+  /// No description provided for @noteKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get noteKind;
+
+  /// No description provided for @noteInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get noteInformation;
+
+  /// No description provided for @notePromise.
+  ///
+  /// In en, this message translates to:
+  /// **'Will pay on'**
+  String get notePromise;
+
+  /// No description provided for @noteComplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint'**
+  String get noteComplain;
+
+  /// No description provided for @noteFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get noteFeedback;
+
+  /// No description provided for @noteOnu.
+  ///
+  /// In en, this message translates to:
+  /// **'ONU return'**
+  String get noteOnu;
+
+  /// No description provided for @noteOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get noteOther;
+
+  /// No description provided for @clientNeedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the note.'**
+  String get clientNeedNote;
+
+  /// No description provided for @clientNeedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the day.'**
+  String get clientNeedDay;
+
+  /// No description provided for @clientSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get clientSms;
+
+  /// No description provided for @clientSmsText.
+  ///
+  /// In en, this message translates to:
+  /// **'What to send'**
+  String get clientSmsText;
+
+  /// No description provided for @clientSmsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send SMS'**
+  String get clientSmsSend;
+
+  /// No description provided for @clientHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get clientHistory;
+
+  /// No description provided for @historyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and payments'**
+  String get historyAccount;
+
+  /// No description provided for @historyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get historyActivity;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @clientChangesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes left this month: {count}'**
+  String clientChangesLeft(String count);
 }
 
 class _AppLocalizationsDelegate

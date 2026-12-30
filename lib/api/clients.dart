@@ -279,6 +279,12 @@ class ClientDetail {
     this.recentPayments = const [],
     this.canUpdate = false,
     this.canOpenTicket = false,
+    this.discount,
+    this.canChangePackage = false,
+    this.canDiscount = false,
+    this.canNote = false,
+    this.canSms = false,
+    this.hasHistory = false,
   });
 
   final ClientRow row;
@@ -296,6 +302,15 @@ class ClientDetail {
 
   /// STF-07: may open a ticket for this client.
   final bool canOpenTicket;
+
+  /// STF-14: what this login may do on this client, as the ERP says. All
+  /// false from an ERP without that API, so no button shows.
+  final num? discount;
+  final bool canChangePackage;
+  final bool canDiscount;
+  final bool canNote;
+  final bool canSms;
+  final bool hasHistory;
 
   factory ClientDetail.fromJson(Object? raw) {
     final root = asMap(raw);
@@ -324,6 +339,12 @@ class ClientDetail {
       ],
       canUpdate: can['update'] == true,
       canOpenTicket: can['open_ticket'] == true,
+      discount: toNum(m['discount']),
+      canChangePackage: can['change_package'] == true,
+      canDiscount: can['discount'] == true,
+      canNote: can['note'] == true,
+      canSms: can['sms'] == true,
+      hasHistory: can.containsKey('change_package'),
     );
   }
 }

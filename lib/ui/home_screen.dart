@@ -462,75 +462,27 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-/// Four small buttons per row on one card.
 class _FeatureGrid extends StatelessWidget {
   const _FeatureGrid({required this.features});
   final List<Feature> features;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final perRow = box.maxWidth >= 560 ? 6 : 4;
-            return Wrap(
-              children: [
-                for (final f in features)
-                  SizedBox(
-                    width: (box.maxWidth / perRow).floorToDouble(),
-                    child: _FeatureTile(feature: f),
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.feature});
-  final Feature feature;
-
-  @override
-  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final open = feature.open;
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: open == null
-          ? null
-          : () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute<void>(builder: open)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
-        child: Column(
-          children: [
-            IconChip(icon: feature.icon, tone: feature.section.of(context)),
-            const SizedBox(height: 6),
-            SizedBox(
-              // Two lines for every name, so the rows stay level.
-              height: 36,
-              child: Text(
-                feature.label(l),
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  height: 1.35,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return IconTileGrid(
+      children: [
+        for (final f in features)
+          IconTile(
+            icon: f.icon,
+            label: f.label(l),
+            section: f.section,
+            onTap: f.open == null
+                ? null
+                : () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: f.open!)),
+          ),
+      ],
     );
   }
 }

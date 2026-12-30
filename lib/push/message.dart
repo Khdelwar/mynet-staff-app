@@ -30,7 +30,8 @@ class PushMessage {
       ticketId != null &&
       (type == 'ticket_assigned' ||
           type == 'ticket_helper' ||
-          type == 'ticket_unassigned');
+          type == 'ticket_unassigned' ||
+          type == 'ticket_sla');
 
   bool get opensOffer => type == 'ticket_offer';
 

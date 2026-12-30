@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../nav/targets.dart';
+import '../push/alert.dart';
 import '../push/message.dart';
 import '../state/providers.dart';
 import 'account_screen.dart';
@@ -40,11 +43,13 @@ class _AppShellState extends ConsumerState<AppShell>
 
   void _present(PushMessage message) {
     if (!message.tapped) {
+      unawaited(playAlert());
       final l = AppLocalizations.of(context);
       final text = message.title ?? message.body ?? l.pushNotice;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(text),
+          duration: const Duration(seconds: 8),
           action:
               message.opensTicket ||
                   message.opensOffer ||

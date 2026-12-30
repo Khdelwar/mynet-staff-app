@@ -1765,4 +1765,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletNone => 'No wallet found.';
+
+  @override
+  String get clientPackage => 'Change package';
+
+  @override
+  String get clientNewPackage => 'New package';
+
+  @override
+  String get clientPackageUp => 'Added to the due';
+
+  @override
+  String get clientPackageDown => 'Goes to the advance';
+
+  @override
+  String get clientDaysLeft => 'Days left';
+
+  @override
+  String get clientPackageFree => 'No money moves for this change.';
+
+  @override
+  String get clientNoDowngrade => 'A cheaper package is not allowed.';
+
+  @override
+  String get clientDiscount => 'Discount';
+
+  @override
+  String get clientDiscountHelp => 'Taken off the bill every time. Write 0 to stop it.';
+
+  @override
+  String get clientNote => 'Note';
+
+  @override
+  String get noteKind => 'Kind';
+
+  @override
+  String get noteInformation => 'Information';
+
+  @override
+  String get notePromise => 'Will pay on';
+
+  @override
+  String get noteComplain => 'Complaint';
+
+  @override
+  String get noteFeedback => 'Feedback';
+
+  @override
+  String get noteOnu => 'ONU return';
+
+  @override
+  String get noteOther => 'Other';
+
+  @override
+  String get clientNeedNote => 'Write the note.';
+
+  @override
+  String get clientNeedDay => 'Choose the day.';
+
+  @override
+  String get clientSms => 'SMS';
+
+  @override
+  String get clientSmsText => 'What to send';
+
+  @override
+  String get clientSmsSend => 'Send SMS';
+
+  @override
+  String get clientHistory => 'History';
+
+  @override
+  String get historyAccount => 'Bills and payments';
+
+  @override
+  String get historyActivity => 'Changes';
+
+  @override
+  String get historyEmpty => 'Nothing here yet.';
+
+  @override
+  String clientChangesLeft(String count) {
+    return 'Changes left this month: $count';
+  }
 }
