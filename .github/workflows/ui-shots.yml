@@ -21,10 +21,12 @@ jobs:
           flutter-version: 3.47.9
           cache: true
       - run: flutter pub get
+      - run: flutter analyze lib test > analyze.log 2>&1 || true
+      - run: flutter test > test.log 2>&1 || true
       - run: flutter test --update-goldens test_shots 2>&1 | tee shots.log
         continue-on-error: true
       - run: |
-          mkdir -p /tmp/out && cp shots.log /tmp/out/ && cp test_shots/out/*.png /tmp/out/ || true
+          mkdir -p /tmp/out && cp *.log /tmp/out/ && cp test_shots/out/*.png /tmp/out/ || true
           cd /tmp/out && git init -q -b out && git add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "UI shots"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:claude/ui-shots-out

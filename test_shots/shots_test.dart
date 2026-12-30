@@ -134,6 +134,7 @@ void main() {
 
   for (final MapEntry(key: name, value: (screen, height)) in screens.entries) {
     testWidgets(name, (tester) async {
+      debugDisableShadows = false;
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = Size(393 * 2, height * 2);
       addTearDown(tester.view.reset);
@@ -175,6 +176,7 @@ void main() {
       final problem = tester.takeException();
       if (problem != null) debugPrint('SHOT $name: $problem');
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
+      debugDisableShadows = true;
     });
   }
 }
