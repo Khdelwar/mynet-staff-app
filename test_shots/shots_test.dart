@@ -23,6 +23,7 @@ import 'package:mynet_staff/ui/login_screen.dart';
 import 'package:mynet_staff/ui/theme.dart';
 import 'package:mynet_staff/ui/ticket_detail_screen.dart';
 import 'package:mynet_staff/ui/tickets_screen.dart';
+import 'package:mynet_staff/ui/wallet_screen.dart';
 import 'package:mynet_staff/ui/work_screens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,6 +35,7 @@ const _admin = {
   'email': 'rakib@example.com',
   'is_super_admin': true,
   'roles': ['super_admin'],
+  'screens': ['dashboard', 'tickets', 'clients', 'collection', 'approvals', 'fund_requests', 'wallet', 'support_chat', 'olt', 'fiber', 'inventory', 'sales', 'due_list', 'hr', 'duty', 'offers', 'staff_map'],
   'permissions': ['tickets.manage', 'clients.view', 'collection.collect'],
   'staff': {'id': 3, 'name': 'Rakib Hasan', 'designation': 'Technician', 'code': 'S-012'},
 };
@@ -61,7 +63,17 @@ final _clients = [
   _c(3, 'জামাল হোসেন', 'active', 1200), _c(4, 'নাসির স্টোর', 'expired', 500),
 ];
 
+Map<String, Object?> _w(int id, String n, num f, num c) => {'user': {'id': id, 'name': n, 'roles': 'collector'}, 'kind': 'staff', 'balance': f + c, 'fund': f, 'cash': c};
+
 FakeErp _erp() => FakeErp({
+  'GET /wallet': (_) => (200, {'mine': _w(1, 'Rakib Hasan', 1500, 11000), 'sees_all': true, 'staff_total': 48250}),
+  'GET /wallets': (_) => (200, {'wallets': [_w(5, 'Sumon', 2000, 18500), _w(1, 'Rakib Hasan', 1500, 11000), _w(6, 'Jakir', 0, 15950), _w(7, 'Nasir', -700, 0)]}),
+  'GET /wallets/1': (_) => (200, {'wallet': _w(1, 'Rakib Hasan', 1500, 11000), 'lines': [
+    {'date': '2026-12-30', 'title': 'বিল কালেকশন', 'reference': 'bill · #812', 'amount': 600},
+    {'date': '2026-12-30', 'title': 'ফান্ড অনুরোধ', 'reference': 'Imran Cash', 'amount': 1500},
+    {'date': '2026-12-29', 'title': 'খরচ', 'reference': 'মোটরসাইকেলের তেল', 'amount': -150},
+    {'date': '2026-12-28', 'title': 'জমা', 'reference': 'Imran', 'amount': -6500},
+  ]}),
   'GET /me': (_) => (200, {'user': _admin, 'company': {'name': 'MyNet'}}),
   'GET /dashboard': (_) => (200, {'kpis': [
     for (final k in [
@@ -129,6 +141,8 @@ void main() {
     '09-due': (const DueListScreen(), 851),
     '10-approvals': (const ApprovalsScreen(), 851),
     '11-duty': (const DutyScreen(), 851),
+    '13-wallet': (const WalletScreen(userId: 1, own: true), 851),
+    '14-wallets': (const WalletListScreen(), 851),
     '12-fund': (const FundRequestsScreen(), 851),
   };
 
