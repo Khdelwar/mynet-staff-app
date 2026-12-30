@@ -3325,6 +3325,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending'**
   String get clientPending;
+
+  /// No description provided for @walletMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My wallet'**
+  String get walletMine;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total in the wallet'**
+  String get walletBalance;
+
+  /// No description provided for @walletOfficeOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Office owes'**
+  String get walletOfficeOwes;
+
+  /// No description provided for @walletStaffTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'With all staff'**
+  String get walletStaffTotal;
+
+  /// No description provided for @walletAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone's wallet'**
+  String get walletAll;
+
+  /// No description provided for @walletCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in hand'**
+  String get walletCash;
+
+  /// No description provided for @walletFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get walletFund;
+
+  /// No description provided for @walletFundButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask / send fund'**
+  String get walletFundButton;
+
+  /// No description provided for @walletLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest lines'**
+  String get walletLines;
+
+  /// No description provided for @walletNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'No lines yet.'**
+  String get walletNoLines;
+
+  /// No description provided for @walletSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or role'**
+  String get walletSearch;
+
+  /// No description provided for @walletNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No wallet found.'**
+  String get walletNone;
 }
 
 class _AppLocalizationsDelegate

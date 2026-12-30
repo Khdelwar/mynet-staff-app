@@ -642,5 +642,17 @@
   "clientDisabled": "বন্ধ",
   "clientGraced": "বাড়তি সময়",
   "clientLeft": "ছেড়ে গেছেন",
-  "clientPending": "অপেক্ষায়"
+  "clientPending": "অপেক্ষায়",
+  "walletMine": "আমার ওয়ালেট",
+  "walletBalance": "ওয়ালেটে মোট",
+  "walletOfficeOwes": "অফিসের কাছে পাওনা",
+  "walletStaffTotal": "সব স্টাফের কাছে মোট",
+  "walletAll": "সবার ওয়ালেট",
+  "walletCash": "হাতে নগদ",
+  "walletFund": "ফান্ড",
+  "walletFundButton": "ফান্ড চাই / পাঠাই",
+  "walletLines": "শেষ লেনদেন",
+  "walletNoLines": "এখনো কোনো লেনদেন নেই।",
+  "walletSearch": "নাম বা রোল",
+  "walletNone": "কোনো ওয়ালেট নেই।"
 }

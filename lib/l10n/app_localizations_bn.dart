@@ -1723,4 +1723,40 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get clientPending => 'অপেক্ষায়';
+
+  @override
+  String get walletMine => 'আমার ওয়ালেট';
+
+  @override
+  String get walletBalance => 'ওয়ালেটে মোট';
+
+  @override
+  String get walletOfficeOwes => 'অফিসের কাছে পাওনা';
+
+  @override
+  String get walletStaffTotal => 'সব স্টাফের কাছে মোট';
+
+  @override
+  String get walletAll => 'সবার ওয়ালেট';
+
+  @override
+  String get walletCash => 'হাতে নগদ';
+
+  @override
+  String get walletFund => 'ফান্ড';
+
+  @override
+  String get walletFundButton => 'ফান্ড চাই / পাঠাই';
+
+  @override
+  String get walletLines => 'শেষ লেনদেন';
+
+  @override
+  String get walletNoLines => 'এখনো কোনো লেনদেন নেই।';
+
+  @override
+  String get walletSearch => 'নাম বা রোল';
+
+  @override
+  String get walletNone => 'কোনো ওয়ালেট নেই।';
 }

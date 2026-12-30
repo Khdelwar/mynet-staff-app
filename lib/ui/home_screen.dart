@@ -22,6 +22,7 @@ import 'staff_map_screen.dart';
 import 'theme.dart';
 import 'ticket_detail_screen.dart';
 import 'tickets_screen.dart';
+import 'wallet_screen.dart';
 import 'work_screens.dart';
 
 /// One app feature and the ERP permission that opens it (same as the web).
@@ -327,8 +328,13 @@ class HomeScreen extends ConsumerWidget {
         : null;
 
     return RefreshIndicator(
-      onRefresh: () =>
-          ref.read(authProvider.notifier).refreshProfile().catchError((_) {}),
+      onRefresh: () {
+        ref.invalidate(walletSummaryProvider);
+        return ref
+            .read(authProvider.notifier)
+            .refreshProfile()
+            .catchError((_) {});
+      },
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -399,8 +405,6 @@ class _Greeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final name = user.staff?.name ?? user.name;
     final job = [
       user.staff?.designation ??
@@ -411,37 +415,49 @@ class _Greeting extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: brandPanel,
-      child: Row(
+      child: Column(
         children: [
-          CircleAvatar(
-            radius: 23,
-            backgroundColor: Colors.white24,
-            child: Text(
-              name.isEmpty ? '' : name.characters.first.toUpperCase(),
-              style: text.titleLarge?.copyWith(color: Colors.white),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.hello(name),
-                  style: text.titleLarge?.copyWith(color: Colors.white),
-                ),
-                if (job.isNotEmpty)
-                  Text(
-                    job,
-                    style: text.bodyMedium?.copyWith(
-                      color: ErpColors.accent100,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          _person(context, name, job),
+          // STF-13: only from an ERP that has the wallet API.
+          if (user.screens.contains('wallet')) const WalletBox(),
         ],
       ),
+    );
+  }
+
+  Widget _person(BuildContext context, String name, String job) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 23,
+          backgroundColor: Colors.white24,
+          child: Text(
+            name.isEmpty ? '' : name.characters.first.toUpperCase(),
+            style: text.titleLarge?.copyWith(color: Colors.white),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.hello(name),
+                style: text.titleLarge?.copyWith(color: Colors.white),
+              ),
+              if (job.isNotEmpty)
+                Text(
+                  job,
+                  style: text.bodyMedium?.copyWith(
+                    color: ErpColors.accent100,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

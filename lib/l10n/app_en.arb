@@ -772,5 +772,17 @@
   "clientDisabled": "Disabled",
   "clientGraced": "Extra time",
   "clientLeft": "Left",
-  "clientPending": "Pending"
+  "clientPending": "Pending",
+  "walletMine": "My wallet",
+  "walletBalance": "Total in the wallet",
+  "walletOfficeOwes": "Office owes",
+  "walletStaffTotal": "With all staff",
+  "walletAll": "Everyone's wallet",
+  "walletCash": "Cash in hand",
+  "walletFund": "Fund",
+  "walletFundButton": "Ask / send fund",
+  "walletLines": "Latest lines",
+  "walletNoLines": "No lines yet.",
+  "walletSearch": "Name or role",
+  "walletNone": "No wallet found."
 }

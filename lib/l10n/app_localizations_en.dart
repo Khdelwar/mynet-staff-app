@@ -1729,4 +1729,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientPending => 'Pending';
+
+  @override
+  String get walletMine => 'My wallet';
+
+  @override
+  String get walletBalance => 'Total in the wallet';
+
+  @override
+  String get walletOfficeOwes => 'Office owes';
+
+  @override
+  String get walletStaffTotal => 'With all staff';
+
+  @override
+  String get walletAll => 'Everyone\'s wallet';
+
+  @override
+  String get walletCash => 'Cash in hand';
+
+  @override
+  String get walletFund => 'Fund';
+
+  @override
+  String get walletFundButton => 'Ask / send fund';
+
+  @override
+  String get walletLines => 'Latest lines';
+
+  @override
+  String get walletNoLines => 'No lines yet.';
+
+  @override
+  String get walletSearch => 'Name or role';
+
+  @override
+  String get walletNone => 'No wallet found.';
 }
