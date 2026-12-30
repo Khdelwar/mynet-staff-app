@@ -3061,6 +3061,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planned'**
   String get fiberPlanned;
+
+  /// No description provided for @featureFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund request / send'**
+  String get featureFund;
+
+  /// No description provided for @fundNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get fundNew;
+
+  /// No description provided for @fundTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for me'**
+  String get fundTabMine;
+
+  /// No description provided for @fundTabSent.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get fundTabSent;
+
+  /// No description provided for @fundEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here.'**
+  String get fundEmpty;
+
+  /// No description provided for @fundMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get fundMore;
+
+  /// No description provided for @fundAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for money'**
+  String get fundAsk;
+
+  /// No description provided for @fundSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send money'**
+  String get fundSend;
+
+  /// No description provided for @fundPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get fundPerson;
+
+  /// No description provided for @fundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get fundAmount;
+
+  /// No description provided for @fundNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (what it is for)'**
+  String get fundNote;
+
+  /// No description provided for @fundSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval'**
+  String get fundSubmit;
+
+  /// No description provided for @fundHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing moves until that person accepts.'**
+  String get fundHelp;
+
+  /// No description provided for @fundSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. It waits for their answer.'**
+  String get fundSaved;
+
+  /// No description provided for @fundAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get fundAccept;
+
+  /// No description provided for @fundTakeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get fundTakeBack;
+
+  /// No description provided for @fundReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Their note'**
+  String get fundReason;
+
+  /// No description provided for @fundLedgerFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from'**
+  String get fundLedgerFrom;
+
+  /// No description provided for @fundLedgerInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive into'**
+  String get fundLedgerInto;
+
+  /// No description provided for @fundNeedPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person first.'**
+  String get fundNeedPerson;
+
+  /// No description provided for @fundNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the amount.'**
+  String get fundNeedAmount;
+
+  /// No description provided for @fundNeedLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ledger.'**
+  String get fundNeedLedger;
+
+  /// No description provided for @fundPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get fundPending;
+
+  /// No description provided for @fundApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get fundApproved;
+
+  /// No description provided for @fundRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get fundRejected;
+
+  /// No description provided for @fundCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get fundCancelled;
+
+  /// No description provided for @fundPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly accepted: ৳{amount}'**
+  String fundPartial(String amount);
+
+  /// No description provided for @fundAsksYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks you for ৳{amount}'**
+  String fundAsksYou(String amount, String name);
+
+  /// No description provided for @fundSendsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sends you ৳{amount}'**
+  String fundSendsYou(String amount, String name);
+
+  /// No description provided for @fundYouAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked {name} for ৳{amount}'**
+  String fundYouAsked(String amount, String name);
+
+  /// No description provided for @fundYouSent.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent ৳{amount} to {name}'**
+  String fundYouSent(String amount, String name);
 }
 
 class _AppLocalizationsDelegate
