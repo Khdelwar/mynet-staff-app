@@ -64,7 +64,7 @@ class _Push implements PushService {
   }
 
   @override
-  Future<void> register(StaffApi api) async {}
+  Future<void> register(StaffApi api, {bool ask = true}) async {}
   @override
   Future<void> unregister(StaffApi api) async {}
 }

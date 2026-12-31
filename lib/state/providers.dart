@@ -231,6 +231,17 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Back in the app: a phone whose first try failed (no net, notifications
+  /// just turned on in Settings) used to stay without alerts until restart.
+  Future<void> retryPush() async {
+    if (state.token == null) return;
+    try {
+      await ref.read(pushServiceProvider).register(_api, ask: false);
+    } catch (_) {
+      // The next return tries again.
+    }
+  }
+
   Future<void> refreshProfile() async {
     final token = state.token;
     if (token == null) return;

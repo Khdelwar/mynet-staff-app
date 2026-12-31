@@ -17,7 +17,9 @@ export 'message.dart';
 /// config, a refused permission or a failed call never blocks sign-in.
 /// The FCM token is never logged.
 abstract class PushService {
-  Future<void> register(StaffApi api);
+  /// [ask] shows the phone's permission question. Without it (back from the
+  /// background) only a phone the ERP does not know yet is registered.
+  Future<void> register(StaffApi api, {bool ask = true});
 
   Future<void> unregister(StaffApi api);
 
@@ -36,6 +38,9 @@ class FirebasePush implements PushService {
 
   bool _ready = false;
   PushMessage? _pending;
+
+  /// The sign-in whose phone the ERP has already accepted.
+  String? _registeredFor;
   StreamSubscription<String>? _refresh;
   StreamSubscription<RemoteMessage>? _foreground;
   StreamSubscription<RemoteMessage>? _opened;
@@ -95,17 +100,22 @@ class FirebasePush implements PushService {
   }
 
   @override
-  Future<void> register(StaffApi api) async {
-    if (!_ready || api.token == null) return;
+  Future<void> register(StaffApi api, {bool ask = true}) async {
+    final session = api.token;
+    if (!_ready || session == null) return;
+    if (!ask && _registeredFor == session) return;
     try {
       final messaging = FirebaseMessaging.instance;
-      final settings = await messaging.requestPermission();
+      final settings = ask
+          ? await messaging.requestPermission()
+          : await messaging.getNotificationSettings();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
       final token = await messaging.getToken().timeout(
         const Duration(seconds: 10),
       );
       if (token == null || token.isEmpty) return;
       await api.registerPush(token);
+      _registeredFor = session;
       await _refresh?.cancel();
       _refresh = messaging.onTokenRefresh.listen((fresh) {
         if (fresh.isEmpty || api.token == null) return;
@@ -126,6 +136,7 @@ class FirebasePush implements PushService {
   Future<void> unregister(StaffApi api) async {
     await _refresh?.cancel();
     _refresh = null;
+    _registeredFor = null;
     if (!_ready || api.token == null) return;
     try {
       await api.unregisterPush().timeout(const Duration(seconds: 5));
