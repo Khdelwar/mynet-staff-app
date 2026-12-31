@@ -757,5 +757,9 @@
   "webChooseFile": "ফাইল",
   "webApp": "অ্যাপ",
   "dialogYes": "হ্যাঁ",
-  "dialogOk": "ঠিক আছে"
+  "dialogOk": "ঠিক আছে",
+  "dutyNoLocation": "ডিউটি চলছে, কিন্তু ফোন লোকেশন দিচ্ছে না। GPS চালু করুন আর এই অ্যাপকে লোকেশনের অনুমতি দিন।",
+  "dutyOpenSettings": "ফোনের সেটিংস খুলুন",
+  "barOnDuty": "ডিউটি চলছে",
+  "barNoLocation": "লোকেশন নেই"
 }
