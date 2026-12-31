@@ -10,6 +10,7 @@ import '../push/alert.dart';
 import '../push/message.dart';
 import '../state/providers.dart';
 import 'erp_shell.dart';
+import 'erp_web_screen.dart';
 import 'home_screen.dart';
 import 'push_pages.dart';
 
@@ -114,6 +115,8 @@ class _AppShellState extends ConsumerState<AppShell>
         if (mounted) _present(next);
       });
     });
+    // STF-16: the ERP's own pages. An older ERP cannot: then the app's own.
+    if (ref.watch(webModeProvider)) return const ErpWebScreen();
     final connection = ref.watch(connectivityProvider).value;
     final offline =
         connection != null &&

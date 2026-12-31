@@ -306,8 +306,11 @@ class LocaleController extends Notifier<Locale> {
   @override
   Locale build() => Locale(ref.read(prefsProvider).getString(_key) ?? 'bn');
 
-  void toggle() {
-    state = Locale(state.languageCode == 'bn' ? 'en' : 'bn');
+  void toggle() => set(state.languageCode == 'bn' ? 'en' : 'bn');
+
+  void set(String code) {
+    if (code == state.languageCode) return;
+    state = Locale(code);
     unawaited(ref.read(prefsProvider).setString(_key, state.languageCode));
   }
 }

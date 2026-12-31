@@ -146,3 +146,18 @@ class TwoFactorNeeded extends LoginOutcome {
   final String channel;
   final String? message;
 }
+
+/// Where and how the web view signs in to the ERP (once, within a minute).
+class WebSession {
+  const WebSession({
+    required this.url,
+    required this.header,
+    required this.code,
+  });
+
+  final String url;
+
+  /// The code goes in this request header, never in the address.
+  final String header;
+  final String code;
+}

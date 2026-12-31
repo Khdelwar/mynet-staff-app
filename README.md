@@ -17,6 +17,7 @@ in mynet-erp `docs/STAFF_APP_API.md`.
 | Screen | What it does | ERP endpoints |
 | --- | --- | --- |
 | Login | Email or mobile (`identifier`), password, install `device_id`, phone model, app version. 2FA sends `challenge_token` and `challenge` | `POST /auth/login`, `POST /auth/two-factor` |
+| **The ERP itself** (STF-16) | After sign-in the app shows the ERP's own pages in a web view, signed in as this user with their own permissions. Under it a slim bar: back, home, duty, job offers (technicians), app settings. Files, uploads, calls, maps, copy, pull to refresh and confirm boxes are handed to the phone | `POST /web-session` |
 | Header and menu | As the ERP on a phone: menu, title, quick add (`clients.create`), bell with what waits for this login, language, profile, and the client search under it (`clients.view`). The charcoal menu has the ERP's sections and only the pages this login may open | `GET /me`, `GET /pending`, `GET /clients/suggest` |
 | Home | With `dashboard.view` the ERP dashboard: solid cards, this month's chart, what needs a look, clients by status, figures. Everyone else: greeting, wallet and their own pages | `GET /me`, `GET /dashboard` |
 | Tickets | Own tickets (or everyone's, when the ERP allows it), status, notes with photos, house GPS, live dBm | `GET /tickets`, `POST /tickets/{id}/status`, `POST /tickets/{id}/comments`, `POST /clients/{id}/location`, `POST /clients/{id}/dbm` |
@@ -42,6 +43,13 @@ in mynet-erp `docs/STAFF_APP_API.md`.
 `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist` are in git for app id `net.mynet.staff` (Firebase project `mynet-7e283`). The Android file also lists the customer app package. Push stays off if Firebase refuses the token.
 
 The menu draws only the screens `GET /me` lists for this login.
+
+The ERP's pages (STF-16): `lib/ui/erp_web_screen.dart` is the web view and the
+bar, `lib/web/erp_links.dart` decides what each address does (page, sign-in,
+file, another app, nothing) and `lib/web/page_script.dart` runs in the page. The
+sign-in code goes only to the ERP the app is signed in to, in a header. An ERP
+without `POST /web-session` answers 404 and the app draws its own pages, the
+ones listed below the first row.
 
 The look is the ERP's (STF-15): `lib/ui/erp_shell.dart` is the frame of every
 menu page, `lib/ui/features.dart` the menu, `lib/ui/theme.dart` the colours.

@@ -12,7 +12,7 @@ import 'state/stores.dart';
 const deviceIdKey = 'staff_device_id';
 
 /// Matches `pubspec.yaml` `version` (the `+build` is not sent).
-const staffAppVersion = '0.3.0';
+const staffAppVersion = '0.4.0';
 
 Future<String> ensureDeviceId(SecretStore store) async {
   final existing = await store.read(deviceIdKey);

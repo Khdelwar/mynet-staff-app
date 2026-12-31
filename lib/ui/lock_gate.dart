@@ -33,6 +33,9 @@ class _LockGateState extends ConsumerState<LockGate>
   DateTime? _leftAt;
   bool _asking = false;
 
+  /// Nothing behind the lock is built before the first unlock.
+  late bool _opened = !_locked;
+
   @override
   void initState() {
     super.initState();
@@ -68,12 +71,28 @@ class _LockGateState extends ConsumerState<LockGate>
     _asking = true;
     final ok = await confirmOwner(AppLocalizations.of(context).lockReason);
     _asking = false;
-    if (ok && mounted) setState(() => _locked = false);
+    if (ok && mounted) {
+      setState(() {
+        _locked = false;
+        _opened = true;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_locked) return widget.child;
+    // The page stays alive behind the lock, so an open ERP form is still
+    // there after unlocking.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_opened) Offstage(offstage: _locked, child: widget.child),
+        if (_locked) _lockPage(context),
+      ],
+    );
+  }
+
+  Widget _lockPage(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(

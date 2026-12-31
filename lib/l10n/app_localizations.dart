@@ -3913,6 +3913,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get refresh;
+
+  /// No description provided for @webOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP could not be opened. Check your internet and try again.'**
+  String get webOffline;
+
+  /// No description provided for @webFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP page could not be opened. Try again.'**
+  String get webFailed;
+
+  /// No description provided for @webFileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened. Try again.'**
+  String get webFileFailed;
+
+  /// No description provided for @webNoPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print this page from a computer.'**
+  String get webNoPrint;
+
+  /// No description provided for @webCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get webCopied;
+
+  /// No description provided for @webCannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no app to open that link.'**
+  String get webCannotOpen;
+
+  /// No description provided for @webChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get webChooseFile;
+
+  /// No description provided for @webApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get webApp;
+
+  /// No description provided for @dialogYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get dialogYes;
+
+  /// No description provided for @dialogOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get dialogOk;
 }
 
 class _AppLocalizationsDelegate

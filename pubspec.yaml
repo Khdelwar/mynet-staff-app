@@ -2,7 +2,7 @@ name: mynet_staff
 description: "MyNet staff app: field and office staff of MyNet ISP (mynet-erp)."
 publish_to: 'none'
 
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.13.7
@@ -32,11 +32,16 @@ dependencies:
   share_plus: ^13.3.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   uses-material-design: true

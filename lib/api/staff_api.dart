@@ -1151,6 +1151,25 @@ class StaffApi {
     return DashboardView.fromJson(res.data);
   }
 
+  /// STF-16: a one-time code that opens the ERP's own pages in the app's web
+  /// view, at [path] or the user's first page. An older ERP answers 404.
+  Future<WebSession> webSession({String? path, required String lang}) async {
+    final res = await _send(
+      'POST',
+      '/web-session',
+      query: {'lang': lang},
+      body: {'path': ?path},
+    ) as Response<dynamic>;
+    final root = asMap(res.data);
+    final url = pickString(root, const ['url']);
+    final header = pickString(root, const ['header']);
+    final code = pickString(root, const ['code']);
+    if (url == null || header == null || code == null) {
+      throw const ApiException(200, '', path: '/web-session');
+    }
+    return WebSession(url: url, header: header, code: code);
+  }
+
   /// The header bell: what waits for this login's decision.
   Future<PendingWork> pending({required String lang}) async {
     final res = await _send(

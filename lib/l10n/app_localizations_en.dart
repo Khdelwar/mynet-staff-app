@@ -2037,4 +2037,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refresh => 'Refresh';
+
+  @override
+  String get webOffline =>
+      'The ERP could not be opened. Check your internet and try again.';
+
+  @override
+  String get webFailed => 'The ERP page could not be opened. Try again.';
+
+  @override
+  String get webFileFailed => 'The file could not be opened. Try again.';
+
+  @override
+  String get webNoPrint => 'Print this page from a computer.';
+
+  @override
+  String get webCopied => 'Copied';
+
+  @override
+  String get webCannotOpen => 'This phone has no app to open that link.';
+
+  @override
+  String get webChooseFile => 'File';
+
+  @override
+  String get webApp => 'App';
+
+  @override
+  String get dialogYes => 'Yes';
+
+  @override
+  String get dialogOk => 'OK';
 }
