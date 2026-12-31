@@ -747,5 +747,15 @@
   "languageShortEn": "EN",
   "languageShortBn": "বাং",
   "navTagline": "আইএসপি অপারেশন",
-  "refresh": "রিফ্রেশ"
+  "refresh": "রিফ্রেশ",
+  "webOffline": "ERP খোলা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "webFailed": "ERP-র পেজটি খোলা যায়নি। আবার চেষ্টা করুন।",
+  "webFileFailed": "ফাইলটি খোলা যায়নি। আবার চেষ্টা করুন।",
+  "webNoPrint": "এই পেজটি কম্পিউটার থেকে প্রিন্ট করুন।",
+  "webCopied": "কপি হয়েছে",
+  "webCannotOpen": "এই লিংক খোলার মতো অ্যাপ এই ফোনে নেই।",
+  "webChooseFile": "ফাইল",
+  "webApp": "অ্যাপ",
+  "dialogYes": "হ্যাঁ",
+  "dialogOk": "ঠিক আছে"
 }

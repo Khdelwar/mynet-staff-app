@@ -9,6 +9,7 @@ import 'package:mynet_staff/ui/client_detail_screen.dart';
 import 'package:mynet_staff/ui/clients_screen.dart';
 import 'package:mynet_staff/ui/dashboard_view.dart';
 import 'package:mynet_staff/ui/erp_shell.dart';
+import 'package:mynet_staff/ui/erp_web_screen.dart';
 import 'package:mynet_staff/ui/home_screen.dart';
 import 'package:mynet_staff/ui/tickets_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,6 +61,8 @@ Future<ProviderContainer> _pump(
   container.read(authProvider);
   await tester.pump();
   await tester.pump();
+  // These are the app's own pages, for an ERP without STF-16.
+  container.read(webModeProvider.notifier).unsupported();
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

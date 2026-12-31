@@ -926,5 +926,15 @@
   "languageShortEn": "EN",
   "languageShortBn": "বাং",
   "navTagline": "ISP Operations",
-  "refresh": "Refresh"
+  "refresh": "Refresh",
+  "webOffline": "The ERP could not be opened. Check your internet and try again.",
+  "webFailed": "The ERP page could not be opened. Try again.",
+  "webFileFailed": "The file could not be opened. Try again.",
+  "webNoPrint": "Print this page from a computer.",
+  "webCopied": "Copied",
+  "webCannotOpen": "This phone has no app to open that link.",
+  "webChooseFile": "File",
+  "webApp": "App",
+  "dialogYes": "Yes",
+  "dialogOk": "OK"
 }

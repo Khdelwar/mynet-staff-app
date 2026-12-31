@@ -2028,4 +2028,34 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get refresh => 'রিফ্রেশ';
+
+  @override
+  String get webOffline => 'ERP খোলা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get webFailed => 'ERP-র পেজটি খোলা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get webFileFailed => 'ফাইলটি খোলা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get webNoPrint => 'এই পেজটি কম্পিউটার থেকে প্রিন্ট করুন।';
+
+  @override
+  String get webCopied => 'কপি হয়েছে';
+
+  @override
+  String get webCannotOpen => 'এই লিংক খোলার মতো অ্যাপ এই ফোনে নেই।';
+
+  @override
+  String get webChooseFile => 'ফাইল';
+
+  @override
+  String get webApp => 'অ্যাপ';
+
+  @override
+  String get dialogYes => 'হ্যাঁ';
+
+  @override
+  String get dialogOk => 'ঠিক আছে';
 }

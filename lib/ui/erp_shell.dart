@@ -11,6 +11,7 @@ import '../state/providers.dart';
 import 'account_screen.dart';
 import 'client_detail_screen.dart';
 import 'common.dart';
+import 'erp_web_screen.dart';
 import 'features.dart';
 import 'support_screens.dart';
 import 'theme.dart';
@@ -71,6 +72,14 @@ class ErpScaffold extends ConsumerWidget {
     final search = user?.can('clients.view') ?? false;
     final page = featureById(pageId);
     final named = page != null && user != null && page.allowed(user);
+    if (ref.watch(webModeProvider) && Navigator.of(context).canPop()) {
+      // The ERP's own page is under this one, with its menu and header.
+      return Scaffold(
+        appBar: AppBar(title: Text(title ?? page?.label(l) ?? l.tabHome)),
+        floatingActionButton: floatingActionButton,
+        body: SafeArea(top: false, child: body),
+      );
+    }
     return Scaffold(
       drawer: ErpDrawer(current: pageId),
       appBar: AppBar(
