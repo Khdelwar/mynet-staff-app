@@ -2068,4 +2068,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialogOk => 'OK';
+
+  @override
+  String get dutyNoLocation =>
+      'You are on duty, but this phone is not giving its location. Turn on GPS and allow location for this app.';
+
+  @override
+  String get dutyOpenSettings => 'Open phone settings';
+
+  @override
+  String get barOnDuty => 'On duty';
+
+  @override
+  String get barNoLocation => 'No location';
 }

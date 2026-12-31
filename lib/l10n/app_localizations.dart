@@ -3973,6 +3973,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get dialogOk;
+
+  /// No description provided for @dutyNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on duty, but this phone is not giving its location. Turn on GPS and allow location for this app.'**
+  String get dutyNoLocation;
+
+  /// No description provided for @dutyOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open phone settings'**
+  String get dutyOpenSettings;
+
+  /// No description provided for @barOnDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty'**
+  String get barOnDuty;
+
+  /// No description provided for @barNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get barNoLocation;
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,7 @@ name: mynet_staff
 description: "MyNet staff app: field and office staff of MyNet ISP (mynet-erp)."
 publish_to: 'none'
 
-version: 0.4.0+4
+version: 0.5.0+5
 
 environment:
   sdk: ^3.13.7

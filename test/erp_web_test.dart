@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,9 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynet_staff/api/staff_api.dart';
+import 'package:mynet_staff/duty/tracker.dart';
 import 'package:mynet_staff/field/files.dart';
+import 'package:mynet_staff/field/scanner.dart';
 import 'package:mynet_staff/field/share.dart';
 import 'package:mynet_staff/main.dart';
+import 'package:mynet_staff/push/push.dart';
+import 'package:mynet_staff/state/duty.dart';
 import 'package:mynet_staff/state/field.dart';
 import 'package:mynet_staff/state/providers.dart';
 import 'package:mynet_staff/state/stores.dart';
@@ -16,6 +21,7 @@ import 'package:mynet_staff/ui/duty_screen.dart';
 import 'package:mynet_staff/ui/erp_web_screen.dart';
 import 'package:mynet_staff/ui/home_screen.dart';
 import 'package:mynet_staff/ui/login_screen.dart';
+import 'package:mynet_staff/ui/offers_screen.dart';
 import 'package:mynet_staff/web/erp_links.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
@@ -36,8 +42,44 @@ class _Sharer extends NoSharer {
   }) async => files.add((fileName, mimeType, utf8.decode(bytes)));
 }
 
+class _Scanner implements CodeScanner {
+  @override
+  Future<String?> scan(BuildContext context) async => 'ZTEG"1';
+}
+
+class _Push implements PushService {
+  _Push(this.pending);
+  PushMessage? pending;
+  final _messages = StreamController<PushMessage>.broadcast();
+
+  void arrive(PushMessage message) => _messages.add(message);
+
+  @override
+  Stream<PushMessage> get messages => _messages.stream;
+  @override
+  PushMessage? takePending() {
+    final message = pending;
+    pending = null;
+    return message;
+  }
+
+  @override
+  Future<void> register(StaffApi api) async {}
+  @override
+  Future<void> unregister(StaffApi api) async {}
+}
+
 class _App {
-  _App(this.erp, this.container, this.sharer, this.outside);
+  _App(
+    this.erp,
+    this.container,
+    this.sharer,
+    this.outside,
+    this.push,
+    this.tracker,
+  );
+  final _Push push;
+  final IdleTracker tracker;
   final FakeErp erp;
   final ProviderContainer container;
   final _Sharer sharer;
@@ -56,7 +98,11 @@ Future<_App> _pump(
   (int, Object?) Function()? session,
   List<String> roles = const [],
   bool offline = false,
+  bool onDuty = false,
+  PushMessage? cold,
 }) async {
+  final push = _Push(cold);
+  final tracker = IdleTracker();
   var n = 0;
   final erp = FakeErp({
     'GET /me': (_) => (
@@ -83,7 +129,7 @@ Future<_App> _pump(
           },
         ),
     'GET /duty': (_) =>
-        (200, {'on_duty': false, 'tracking': <String, Object?>{}}),
+        (200, {'on_duty': onDuty, 'tracking': <String, Object?>{}}),
   })..offline = offline;
   SharedPreferences.setMockInitialValues({'locale': 'en'});
   final prefs = await SharedPreferences.getInstance();
@@ -108,6 +154,9 @@ Future<_App> _pump(
               ),
         ),
       ),
+      pushServiceProvider.overrideWithValue(push),
+      dutyTrackerProvider.overrideWithValue(tracker),
+      codeScannerProvider.overrideWithValue(_Scanner()),
       imageSharerProvider.overrideWithValue(sharer),
       outsideOpenerProvider.overrideWithValue((uri) async {
         outside.add('$uri');
@@ -120,7 +169,7 @@ Future<_App> _pump(
     UncontrolledProviderScope(container: container, child: const StaffApp()),
   );
   await _settle(tester);
-  return _App(erp, container, sharer, outside);
+  return _App(erp, container, sharer, outside, push, tracker);
 }
 
 /// Enough frames for the calls to land (a page still loading never settles).
@@ -342,13 +391,18 @@ void main() {
   });
 
   testWidgets('offline says so and tries again', (tester) async {
-    final app = await _pump(tester, offline: true);
+    final app = await _pump(tester, offline: true, onDuty: true);
     expect(app.web.loads, isEmpty);
     expect(find.textContaining('Check your internet'), findsOneWidget);
     app.erp.offline = false;
     await _tap(tester, 'web-retry');
     expect(app.web.loads, hasLength(1));
     expect(find.byKey(const ValueKey('web-retry')), findsNothing);
+    // Duty is asked again by itself.
+    expect(app.tracker.running, isFalse);
+    await tester.pump(const Duration(seconds: 31));
+    await _settle(tester);
+    expect(app.tracker.running, isTrue);
   });
 
   testWidgets('back, home, refresh and the app\'s own pages', (tester) async {
@@ -395,5 +449,72 @@ void main() {
     expect(find.text('Delete?'), findsOneWidget);
     await _tap(tester, 'confirm-yes');
     expect(await answer, isTrue);
+  });
+
+  testWidgets('a notification opens its ERP page', (tester) async {
+    final app = await _pump(tester);
+    app.web.shows('$_erp/dashboard');
+    for (final (data, path) in [
+      ({'type': 'ticket_assigned', 'ticket_id': '4'}, '/tickets/4'),
+      ({'type': 'mass_outage_check', 'ticket_id': '5'}, '/tickets/5'),
+      (
+        {'type': 'support_chat', 'conversation_id': '7'},
+        '/support/chat?conversation=7',
+      ),
+      ({'type': 'fund_request'}, '/fund/requests'),
+    ]) {
+      app.push.arrive(parsePush(data, tapped: true)!);
+      await _settle(tester);
+      expect('${app.web.loads.last.uri}', '$_erp$path');
+    }
+    expect(app.sessions, 1);
+
+    app.push.arrive(
+      parsePush({'type': 'ticket_offer', 'offer_id': '3'}, tapped: true)!,
+    );
+    await _settle(tester);
+    expect(find.byType(OffersScreen), findsOneWidget);
+  });
+
+  testWidgets('a tap that starts the app opens its page at sign-in', (
+    tester,
+  ) async {
+    const tap = PushMessage(type: 'ticket_sla', ticketId: 8, tapped: true);
+    final app = await _pump(tester, cold: tap);
+    app.web.shows('$_erp/dashboard');
+    await _settle(tester);
+    final opened = app.lastPath == '/tickets/8'
+        ? '$_erp/tickets/8'
+        : '${app.web.loads.last.uri}';
+    expect(opened, '$_erp/tickets/8');
+  });
+
+  testWidgets('on an older ERP that tap opens the app\'s own page', (
+    tester,
+  ) async {
+    const tap = PushMessage(type: 'ticket_sla', ticketId: 8, tapped: true);
+    await _pump(tester, cold: tap, session: () => (404, null));
+    expect(find.byKey(const ValueKey('erp-web')), findsNothing);
+    expect(find.byKey(const ValueKey('push-ticket')), findsOneWidget);
+  });
+
+  testWidgets('the ERP\'s scan button uses the phone\'s scanner', (
+    tester,
+  ) async {
+    final app = await _pump(tester);
+    app.web.says('{"type":"scan"}');
+    await _settle(tester);
+    expect(app.web.scripts.last, contains('scanned("ZTEG\\"1")'));
+  });
+
+  testWidgets('the bar shows duty, and that location is missing', (
+    tester,
+  ) async {
+    final app = await _pump(tester, onDuty: true);
+    expect(find.text('On duty'), findsOneWidget);
+    expect(app.tracker.running, isTrue);
+    app.tracker.fail();
+    await _settle(tester);
+    expect(find.text('No location'), findsOneWidget);
   });
 }
