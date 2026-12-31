@@ -97,6 +97,18 @@ const pageScript = r'''
     if (pulled && window.scrollY <= 0) send({ type: 'refresh' });
   }, { passive: true });
 
-  window.__staffPhone = { file: fetchFile };
+  // The phone's scanner, for the ERP's scan buttons (its scanner.js).
+  var waiting = null;
+  var scan = function () {
+    if (waiting) waiting(null);
+    return new Promise(function (done) { waiting = done; send({ type: 'scan' }); });
+  };
+  var scanned = function (code) {
+    var done = waiting;
+    waiting = null;
+    if (done) done(code);
+  };
+
+  window.__staffPhone = { file: fetchFile, scan: scan, scanned: scanned };
 })();
 ''';

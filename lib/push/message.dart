@@ -31,11 +31,21 @@ class PushMessage {
       (type == 'ticket_assigned' ||
           type == 'ticket_helper' ||
           type == 'ticket_unassigned' ||
-          type == 'ticket_sla');
+          type == 'ticket_sla' ||
+          type == 'mass_outage_check');
 
   bool get opensOffer => type == 'ticket_offer';
 
   bool get opensFund => type == 'fund_request';
+
+  /// The ERP page this notification is about, or null when the app itself
+  /// answers it (a job offer) or there is nothing to open.
+  String? get erpPath {
+    if (opensTicket) return '/tickets/$ticketId';
+    if (opensChat) return '/support/chat?conversation=$conversationId';
+    if (opensFund) return '/fund/requests';
+    return null;
+  }
 
   bool get opensChat => type == 'support_chat' && conversationId != null;
 }

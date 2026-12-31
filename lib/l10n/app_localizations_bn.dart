@@ -2058,4 +2058,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dialogOk => 'ঠিক আছে';
+
+  @override
+  String get dutyNoLocation =>
+      'ডিউটি চলছে, কিন্তু ফোন লোকেশন দিচ্ছে না। GPS চালু করুন আর এই অ্যাপকে লোকেশনের অনুমতি দিন।';
+
+  @override
+  String get dutyOpenSettings => 'ফোনের সেটিংস খুলুন';
+
+  @override
+  String get barOnDuty => 'ডিউটি চলছে';
+
+  @override
+  String get barNoLocation => 'লোকেশন নেই';
 }

@@ -8,10 +8,12 @@ import '../l10n/app_localizations.dart';
 import '../nav/targets.dart';
 import '../push/alert.dart';
 import '../push/message.dart';
+import '../state/duty_controller.dart';
 import '../state/providers.dart';
 import 'erp_shell.dart';
 import 'erp_web_screen.dart';
 import 'home_screen.dart';
+import 'offers_screen.dart';
 import 'push_pages.dart';
 
 final connectivityProvider = StreamProvider<List<ConnectivityResult>>(
@@ -65,7 +67,26 @@ class _AppShellState extends ConsumerState<AppShell>
     _open(message);
   }
 
+  /// Handed to the ERP page; the app's own page answers if the ERP turns
+  /// out to be an older one.
+  PushMessage? _handed;
+
   void _open(PushMessage message) {
+    if (ref.read(webModeProvider)) {
+      final navigator = Navigator.of(context);
+      if (message.opensOffer) {
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => OffersScreen(offerId: message.offerId),
+          ),
+        );
+      } else if (message.erpPath case final path?) {
+        _handed = message;
+        navigator.popUntil((route) => route.isFirst);
+        ref.read(erpPageRequestProvider.notifier).open(path);
+      }
+      return;
+    }
     final Widget page;
     if (message.opensTicket) {
       final id = message.ticketId!;
@@ -103,6 +124,7 @@ class _AppShellState extends ConsumerState<AppShell>
     if (state == AppLifecycleState.resumed) {
       ref.read(authProvider.notifier).refreshProfile().catchError((_) {});
       ref.invalidate(pendingProvider);
+      unawaited(ref.read(dutyProvider.notifier).refresh(ask: false));
     }
   }
 
@@ -114,6 +136,23 @@ class _AppShellState extends ConsumerState<AppShell>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _present(next);
       });
+    });
+    ref.listen(erpPageRequestProvider, (_, path) {
+      if (path == null) _handed = null;
+    });
+    ref.listen(webModeProvider, (_, web) {
+      final message = _handed;
+      _handed = null;
+      if (web || message == null) return;
+      // After the app's own home page has set up its pages.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(message);
+      });
+    });
+    // Duty goes on whatever page is open, from the moment of sign-in.
+    ref.listen(dutyProvider.select((s) => s.stopped), (_, _) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.dutyStopped)));
     });
     // STF-16: the ERP's own pages. An older ERP cannot: then the app's own.
     if (ref.watch(webModeProvider)) return const ErpWebScreen();

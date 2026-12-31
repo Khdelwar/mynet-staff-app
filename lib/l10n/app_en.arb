@@ -936,5 +936,9 @@
   "webChooseFile": "File",
   "webApp": "App",
   "dialogYes": "Yes",
-  "dialogOk": "OK"
+  "dialogOk": "OK",
+  "dutyNoLocation": "You are on duty, but this phone is not giving its location. Turn on GPS and allow location for this app.",
+  "dutyOpenSettings": "Open phone settings",
+  "barOnDuty": "On duty",
+  "barNoLocation": "No location"
 }

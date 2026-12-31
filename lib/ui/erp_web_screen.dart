@@ -15,6 +15,7 @@ import '../device.dart';
 import '../field/files.dart';
 import '../field/photos.dart';
 import '../l10n/app_localizations.dart';
+import '../state/duty_controller.dart';
 import '../state/field.dart';
 import '../state/providers.dart';
 import '../web/erp_links.dart';
@@ -39,6 +40,28 @@ class WebMode extends Notifier<bool> {
 }
 
 final webModeProvider = NotifierProvider<WebMode, bool>(WebMode.new);
+
+/// A page of the ERP that something in the app wants open: a notification, an
+/// accepted job. The web view takes it when it is ready.
+class ErpPageRequest extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(authProvider.select((a) => a.session));
+    return null;
+  }
+
+  void open(String path) => state = path;
+
+  String? take() {
+    final path = state;
+    state = null;
+    return path;
+  }
+}
+
+final erpPageRequestProvider = NotifierProvider<ErpPageRequest, String?>(
+  ErpPageRequest.new,
+);
 
 /// Opens a link in the phone's own app. Replaced in tests.
 final outsideOpenerProvider = Provider<Future<bool> Function(Uri)>(
@@ -177,6 +200,7 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
     } else if (platform is WebKitWebViewController) {
       await platform.setAllowsBackForwardNavigationGestures(true);
     }
+    if (!mounted) return;
     await _open(null);
   }
 
@@ -189,6 +213,8 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
       _progress = 5;
     });
     final l = AppLocalizations.of(context);
+    path = ref.read(erpPageRequestProvider) ?? path;
+    if (path != null) _wanted = path;
     try {
       _pageLang = ref.read(localeProvider).languageCode;
       final session = await ref
@@ -288,9 +314,17 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
       case ErpLink.page:
         final path = returnPath(_server, url);
         if (path == null) return;
-        if (_opening && _wanted == null) _home = url;
+        final signedIn = _opening;
+        if (signedIn && _wanted == null) _home = url;
         _opening = false;
         _wanted = path;
+        if (!signedIn) return;
+        // Asked for while signing in (a notification at a cold start).
+        final asked = ref.read(erpPageRequestProvider.notifier).take();
+        if (asked != null && asked != path) {
+          _wanted = asked;
+          unawaited(_web.loadRequest(Uri.parse('$_server$asked')));
+        }
       case ErpLink.signIn:
         _opening = false;
         _signInAgain();
@@ -360,6 +394,14 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
       case 'copy':
         await Clipboard.setData(ClipboardData(text: '${data['text']}'));
         if (mounted) _say(l.webCopied);
+      case 'scan':
+        final code = await ref.read(codeScannerProvider).scan(context);
+        await _web
+            .runJavaScript(
+              'window.__staffPhone && '
+              'window.__staffPhone.scanned(${jsonEncode(code)});',
+            )
+            .catchError((_) {});
       case 'print':
         _say(l.webNoPrint);
       case 'refresh':
@@ -487,6 +529,23 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
         _web.loadRequest(Uri.parse('$_server/locale/${next.languageCode}')),
       );
     });
+    ref.listen(erpPageRequestProvider, (_, path) {
+      // While signing in it waits: [_seen] takes it.
+      if (path == null || _opening) return;
+      if (_error != null) {
+        unawaited(_open(path));
+      } else {
+        ref.read(erpPageRequestProvider.notifier).take();
+        _wanted = path;
+        unawaited(_web.loadRequest(Uri.parse('$_server$path')));
+      }
+    });
+    final duty = ref.watch(dutyProvider);
+    final (dutyLabel, dutyColor) = !duty.onDuty
+        ? (l.featureDuty, null)
+        : duty.noLocation
+        ? (l.barNoLocation, ErpColors.rose600)
+        : (l.barOnDuty, ErpColors.accent700);
     bool may(String id) =>
         user != null && (featureById(id)?.allowed(user) ?? false);
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -532,14 +591,16 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
                       'back',
                       Icons.arrow_back,
                       l.back,
+                      null,
                       () => unawaited(_back(leave: false)),
                     ),
-                    ('home', Icons.home_outlined, l.tabHome, _goHome),
+                    ('home', Icons.home_outlined, l.tabHome, null, _goHome),
                     if (may('duty'))
                       (
                         'duty',
                         Icons.my_location_outlined,
-                        l.featureDuty,
+                        dutyLabel,
+                        dutyColor,
                         () => _push(const DutyScreen()),
                       ),
                     if (may('offers'))
@@ -547,12 +608,14 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
                         'offers',
                         Icons.notifications_active_outlined,
                         l.featureOffers,
+                        null,
                         () => _push(const OffersScreen()),
                       ),
                     (
                       'app',
                       Icons.phone_android,
                       l.webApp,
+                      null,
                       () => _push(const AccountScreen()),
                     ),
                   ],
@@ -599,7 +662,7 @@ class _Problem extends StatelessWidget {
 /// The app's own buttons, always at hand under the ERP page.
 class _PhoneBar extends StatelessWidget {
   const _PhoneBar({required this.items});
-  final List<(String, IconData, String, VoidCallback)> items;
+  final List<(String, IconData, String, Color?, VoidCallback)> items;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -609,7 +672,7 @@ class _PhoneBar extends StatelessWidget {
     ),
     child: Row(
       children: [
-        for (final (id, icon, label, onTap) in items)
+        for (final (id, icon, label, color, onTap) in items)
           Expanded(
             child: InkWell(
               key: ValueKey('bar-$id'),
@@ -619,13 +682,16 @@ class _PhoneBar extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 22, color: ErpColors.slate600),
+                    Icon(icon, size: 22, color: color ?? ErpColors.slate600),
                     const SizedBox(height: 2),
                     Text(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: color,
+                        fontWeight: color == null ? null : FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),

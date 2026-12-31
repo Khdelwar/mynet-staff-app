@@ -8,6 +8,7 @@ import '../nav/targets.dart';
 import '../state/providers.dart';
 import 'common.dart';
 import 'erp_shell.dart';
+import 'erp_web_screen.dart';
 
 class OffersScreen extends ConsumerStatefulWidget {
   const OffersScreen({super.key, this.offerId});
@@ -63,6 +64,12 @@ class _OffersScreenState extends ConsumerState<OffersScreen> {
       final ticket = await ref.read(apiProvider).acceptOffer(offer.id);
       if (!mounted) return;
       _show(l.offerAccepted(ticket.id));
+      if (ref.read(webModeProvider)) {
+        // The work itself is on the ERP's ticket page.
+        ref.read(erpPageRequestProvider.notifier).open('/tickets/${ticket.id}');
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        return;
+      }
       await _load();
     } on ApiException catch (e) {
       if (!mounted) return;
