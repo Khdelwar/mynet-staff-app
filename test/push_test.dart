@@ -46,6 +46,7 @@ class FakePush implements PushService {
   FakePush({this.token});
 
   String? token;
+  final asked = <bool>[];
   final _messages = StreamController<PushMessage>.broadcast();
   PushMessage? pending;
 
@@ -62,7 +63,8 @@ class FakePush implements PushService {
   void emit(PushMessage message) => _messages.add(message);
 
   @override
-  Future<void> register(StaffApi api) async {
+  Future<void> register(StaffApi api, {bool ask = true}) async {
+    asked.add(ask);
     final value = token;
     if (value == null || value.isEmpty) return;
     await api.registerPush(value);
@@ -183,6 +185,11 @@ void main() {
       );
       expect(register.data, {'token': 'fcm-1'});
       expect(register.headers['Authorization'], 'Bearer tok');
+
+      // Back from the background: tried again, without the permission question.
+      expect(push.asked, [true]);
+      await container.read(authProvider.notifier).retryPush();
+      expect(push.asked, [true, false]);
 
       await container.read(authProvider.notifier).logout();
       final unregisterAt = erp.calls.indexOf('POST /push/unregister');

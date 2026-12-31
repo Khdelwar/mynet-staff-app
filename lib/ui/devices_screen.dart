@@ -123,7 +123,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                       [
                         if (device.thisDevice) l.devicesThisPhone,
                         if (device.appVersion != null) device.appVersion,
-                        if (device.lastUsedAt != null) device.lastUsedAt,
+                        if (device.lastUsed != null) device.lastUsed,
                       ].join(' · '),
                     ),
                     trailing: IconButton(

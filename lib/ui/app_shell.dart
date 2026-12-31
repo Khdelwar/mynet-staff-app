@@ -123,6 +123,7 @@ class _AppShellState extends ConsumerState<AppShell>
     // Roles and permissions belong to the ERP: re-read them on return.
     if (state == AppLifecycleState.resumed) {
       ref.read(authProvider.notifier).refreshProfile().catchError((_) {});
+      unawaited(ref.read(authProvider.notifier).retryPush());
       ref.invalidate(pendingProvider);
       unawaited(ref.read(dutyProvider.notifier).refresh(ask: false));
     }

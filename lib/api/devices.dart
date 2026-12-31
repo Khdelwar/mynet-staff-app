@@ -16,6 +16,15 @@ class StaffDevice {
   final String? lastUsedAt;
   final bool thisDevice;
 
+  /// `31-12-2026 19:51` on this phone's clock.
+  String? get lastUsed {
+    final at = DateTime.tryParse(lastUsedAt ?? '')?.toLocal();
+    if (at == null) return lastUsedAt;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(at.day)}-${two(at.month)}-${at.year} '
+        '${two(at.hour)}:${two(at.minute)}';
+  }
+
   factory StaffDevice.fromJson(Object? raw) {
     final m = asMap(raw);
     return StaffDevice(

@@ -66,6 +66,9 @@ void main() {
     expect(find.text('This Redmi'), findsOneWidget);
     expect(find.text('Office tablet'), findsOneWidget);
     expect(find.textContaining('This phone'), findsOneWidget);
+    // A readable time, not the ERP's 2026-11-23T10:00:00+06:00.
+    expect(find.textContaining('-11-2026 '), findsOneWidget);
+    expect(find.textContaining('T10:00'), findsNothing);
     final list = erp.requests.firstWhere(
       (r) => r.uri.path.endsWith('/devices'),
     );
