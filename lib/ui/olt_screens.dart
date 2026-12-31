@@ -6,6 +6,7 @@ import '../api/staff_api.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 import 'theme.dart';
 
 /// The ERP's OLT pages, read-only: OLT list → PON ports → a port's ONUs,
@@ -126,20 +127,15 @@ class OltListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureOlt)),
+    return ErpScaffold(
+      pageId: 'olt',
       body: _Load<OltList>(
         load: (api) => api.olts(),
         builder: (context, data, _) => ListView(
           key: const ValueKey('olt-list'),
           padding: const EdgeInsets.all(16),
           children: [
-            PageHero(
-              title: l.featureOlt,
-              help: l.oltHelp,
-              icon: Icons.router_outlined,
-              section: ErpSection.network,
-            ),
+            const PageHead('olt'),
             if (data.unmatched > 0)
               Card(
                 child: ListTile(

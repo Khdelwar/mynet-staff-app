@@ -12,7 +12,7 @@ import 'package:mynet_staff/main.dart';
 import 'package:mynet_staff/state/providers.dart';
 import 'package:mynet_staff/state/stores.dart';
 import 'package:mynet_staff/ui/app_shell.dart';
-import 'package:mynet_staff/ui/home_screen.dart';
+import 'package:mynet_staff/ui/features.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_erp.dart';
@@ -371,9 +371,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('submit')));
       await tester.pumpAndSettle();
       expect(find.text('Hello, Rahim Uddin'), findsOne);
+      // The ERP menu names the company and the pages this login may open.
+      await tester.tap(find.byKey(const ValueKey('menu')));
+      await tester.pumpAndSettle();
       expect(find.text('MyNet'), findsOne);
-      expect(find.text('Tickets'), findsOne);
-      expect(find.text('Bill collection'), findsNothing);
+      expect(find.byKey(const ValueKey('nav-tickets')), findsOne);
+      expect(find.byKey(const ValueKey('nav-collection')), findsNothing);
       final body = erp.requests.first.data as Map;
       expect(body['identifier'], 'tech@example.com');
       expect(body['device_id'], isNotEmpty);

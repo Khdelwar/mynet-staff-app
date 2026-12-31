@@ -144,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('client-detail')), findsOneWidget);
     expect(find.text('karim', skipOffstage: false), findsOneWidget);
-    expect(find.text('-৳ 600', skipOffstage: false), findsOneWidget);
+    expect(find.text('-৳ 600'), findsOneWidget);
     expect(find.text('No internet', skipOffstage: false), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('client-connection')),

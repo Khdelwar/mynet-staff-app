@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'collection_screen.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 
 /// STF-12: the ERP's "Fund request / send". Nothing moves until the named
 /// person accepts; the ERP checks who may decide, the ledger and the balance.
@@ -132,8 +133,8 @@ class _FundRequestsScreenState extends ConsumerState<FundRequestsScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final page = _page;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureFund)),
+    return ErpScaffold(
+      pageId: 'fund_requests',
       floatingActionButton: page != null && page.canCreate
           ? FloatingActionButton.extended(
               key: const ValueKey('fund-new'),
@@ -148,20 +149,22 @@ class _FundRequestsScreenState extends ConsumerState<FundRequestsScreen> {
           key: const ValueKey('fund-requests'),
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(
-                  value: 'mine',
-                  label: Text(
-                    page != null && page.waiting > 0
-                        ? '${l.fundTabMine} (${page.waiting})'
-                        : l.fundTabMine,
+            const PageHead('fund_requests'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentTabs<String>(
+                keyPrefix: 'fund-tab',
+                tabs: [
+                  (
+                    'mine',
+                    l.fundTabMine,
+                    page != null && page.waiting > 0 ? page.waiting : null,
                   ),
-                ),
-                ButtonSegment(value: 'sent', label: Text(l.fundTabSent)),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (value) => _show(value.first),
+                  ('sent', l.fundTabSent, null),
+                ],
+                selected: _tab,
+                onSelected: _show,
+              ),
             ),
             const SizedBox(height: 12),
             if (_error != null)
@@ -319,9 +322,8 @@ class _DecisionDialogState extends State<_DecisionDialog> {
       setState(() => _problem = l.fundNeedLedger);
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(_Decision(amount: amount, ledgerId: _ledger, note: note));
+    Navigator.of(context)
+        .pop(_Decision(amount: amount, ledgerId: _ledger, note: note));
   }
 
   @override

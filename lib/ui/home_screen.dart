@@ -1,302 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 
 import '../api/models.dart';
 import '../l10n/app_localizations.dart';
 import '../nav/targets.dart';
 import '../state/providers.dart';
-import 'approvals_screen.dart';
-import 'assign_screen.dart';
 import 'chat_screen.dart';
-import 'clients_screen.dart';
-import 'collection_screen.dart';
-import 'due_list_screen.dart';
 import 'common.dart';
-import 'duty_screen.dart';
-import 'fiber_map_screen.dart';
+import 'dashboard_view.dart';
+import 'erp_shell.dart';
+import 'features.dart';
 import 'fund_requests_screen.dart';
 import 'offers_screen.dart';
-import 'olt_screens.dart';
-import 'stock_screen.dart';
-import 'staff_map_screen.dart';
 import 'theme.dart';
 import 'ticket_detail_screen.dart';
-import 'tickets_screen.dart';
 import 'wallet_screen.dart';
-import 'work_screens.dart';
 
-/// One app feature and the ERP permission that opens it (same as the web).
-class Feature {
-  const Feature(
-    this.permission,
-    this.icon,
-    this.label, {
-    this.screen,
-    this.also = const [],
-    this.roles = const [],
-    this.open,
-    this.section = ErpSection.overview,
-  });
-
-  final String permission;
-  final String? screen;
-  final List<String> also;
-
-  /// For screens the ERP gives by role, not permission (`role:reseller`
-  /// API routes): any of these roles opens it, no permission needed.
-  final List<String> roles;
-  final IconData icon;
-  final String Function(AppLocalizations) label;
-  final WidgetBuilder? open;
-
-  /// The ERP menu section this lives under; its tile takes that colour.
-  final ErpSection section;
-
-  /// Drawn when `/me` grants the permission. When the ERP also sent a
-  /// `screens` list, the feature's screen has to be on it. The permission
-  /// lists here match the ERP API routes, so an extra per-user grant that
-  /// opens the API also shows the button.
-  bool allowed(StaffUser user) {
-    final byPermission = roles.isNotEmpty
-        ? roles.any(user.roles.contains)
-        : user.can(permission) || also.any(user.can);
-    if (user.screens.isNotEmpty && screen != null) {
-      return user.screens.contains(screen) && byPermission;
-    }
-    return byPermission;
-  }
-}
-
-/// Planned in mynet-erp ROADMAP Phase 14. Tickets, duty, and offers.
-/// The Clients tile opens the staff client list.
-final features = <Feature>[
-  Feature(
-    'dashboard.view',
-    Icons.dashboard_outlined,
-    (l) => l.featureDashboard,
-    screen: 'dashboard',
-    open: _openDashboard,
-    section: ErpSection.overview,
-  ),
-  Feature(
-    'collection.collect',
-    Icons.payments_outlined,
-    (l) => l.featureCollection,
-    screen: 'collection',
-    // Same list as the ERP's GET /collection/summary.
-    also: const [
-      'collection.gateway',
-      'collection.expense',
-      'collection.view',
-      'billing.collect',
-      'collection.sell',
-      'staff.expense.submit',
-      'inventory.sell',
-      'collection.approve',
-    ],
-    open: _openCollection,
-    section: ErpSection.billing,
-  ),
-  // Approval-only people (cash / collections / ledger) cannot open the
-  // Collection screen, so approvals have their own button.
-  Feature(
-    'collection.approve',
-    Icons.fact_check_outlined,
-    (l) => l.featureApprovals,
-    screen: 'approvals',
-    also: const ['approvals.cash', 'approvals.collections', 'ledger.approve'],
-    open: _openApprovals,
-    section: ErpSection.approvals,
-  ),
-  // STF-12: the web Fund request / send page's permissions.
-  Feature(
-    'fund.transfer',
-    Icons.swap_horiz,
-    (l) => l.featureFund,
-    screen: 'fund_requests',
-    also: const ['fund.view', 'ledger.imran.view', 'ledger.milon.view'],
-    open: _openFund,
-    section: ErpSection.accounts,
-  ),
-  Feature(
-    'tickets.view',
-    Icons.build_outlined,
-    (l) => l.featureTickets,
-    screen: 'tickets',
-    also: const ['tickets.manage'],
-    open: _openTickets,
-    section: ErpSection.tickets,
-  ),
-  Feature(
-    'clients.view',
-    Icons.people_outline,
-    (l) => l.featureClients,
-    screen: 'clients',
-    open: _openClients,
-    section: ErpSection.customers,
-  ),
-  Feature(
-    'support_chat.manage',
-    Icons.forum_outlined,
-    (l) => l.featureChat,
-    screen: 'support_chat',
-    open: _openChat,
-    section: ErpSection.sms,
-  ),
-  Feature(
-    'hr.self',
-    Icons.event_available_outlined,
-    (l) => l.featureHr,
-    screen: 'hr',
-    open: _openHr,
-    section: ErpSection.hr,
-  ),
-  Feature(
-    'staff_app.use',
-    Icons.my_location_outlined,
-    (l) => l.featureDuty,
-    screen: 'duty',
-    open: _openDuty,
-    section: ErpSection.accounts,
-  ),
-  Feature(
-    'tickets.update',
-    Icons.notifications_active_outlined,
-    (l) => l.featureOffers,
-    screen: 'offers',
-    also: const ['tickets.manage'],
-    open: _openOffers,
-    section: ErpSection.tickets,
-  ),
-  Feature(
-    'billing.due_list',
-    Icons.receipt_long_outlined,
-    (l) => l.featureDueList,
-    screen: 'due_list',
-    also: const ['billing.view', 'billing.collect'],
-    open: _openDueList,
-    section: ErpSection.billing,
-  ),
-  Feature(
-    'inventory.sell',
-    Icons.point_of_sale_outlined,
-    (l) => l.featureSales,
-    screen: 'sales',
-    also: const ['inventory.manage'],
-    open: _openSales,
-    section: ErpSection.inventory,
-  ),
-  // OLT, read-only (ERP `olt` screen).
-  Feature(
-    'olt.view',
-    Icons.router_outlined,
-    (l) => l.featureOlt,
-    screen: 'olt',
-    also: const ['olt.manage', 'olt.create_own'],
-    open: _openOlt,
-    section: ErpSection.network,
-  ),
-  // Fiber & GIS map, read-only (ERP `fiber` screen).
-  Feature(
-    'fiber.view',
-    Icons.cable_outlined,
-    (l) => l.featureFiber,
-    screen: 'fiber',
-    also: const ['fiber.manage'],
-    open: _openFiber,
-    section: ErpSection.network,
-  ),
-  // Stock, read-only (ERP `inventory` screen).
-  Feature(
-    'inventory.use',
-    Icons.inventory_2_outlined,
-    (l) => l.featureStock,
-    screen: 'inventory',
-    also: const ['inventory.view', 'inventory.manage'],
-    open: _openStock,
-    section: ErpSection.inventory,
-  ),
-  // STF-08: the ERP gives these two to a reseller by role (role:reseller on
-  // the API and in `screens`), with or without clients.recharge.
-  Feature(
-    'clients.recharge',
-    Icons.account_balance_wallet_outlined,
-    (l) => l.featureWallet,
-    screen: 'reseller_wallet',
-    roles: const ['reseller'],
-    open: _openWallet,
-    section: ErpSection.resellers,
-  ),
-  Feature(
-    'clients.recharge',
-    Icons.timer_outlined,
-    (l) => l.featureExpiring,
-    screen: 'expiring',
-    roles: const ['reseller'],
-    open: _openExpiring,
-    section: ErpSection.resellers,
-  ),
-  // Web Staff map (staff.location.view; owner: super admin + manager).
-  Feature(
-    'staff.location.view',
-    Icons.map_outlined,
-    (l) => l.featureStaffMap,
-    screen: 'staff_map',
-    open: _openStaffMap,
-    section: ErpSection.hr,
-  ),
-  Feature(
-    'tickets.assign',
-    Icons.person_pin_outlined,
-    (l) => l.featureAssign,
-    also: const ['tickets.manage'],
-    open: _openAssign,
-    section: ErpSection.tickets,
-  ),
-];
-
-Widget _openDuty(BuildContext context) => const DutyScreen();
-
-Widget _openStaffMap(BuildContext context) => const StaffMapScreen();
-
-Widget _openDashboard(BuildContext context) => const DashboardScreen();
-
-Widget _openHr(BuildContext context) => const HrScreen();
-
-Widget _openSales(BuildContext context) => const SalesScreen();
-
-Widget _openOlt(BuildContext context) => const OltListScreen();
-
-Widget _openFiber(BuildContext context) => const FiberMapScreen();
-Widget _openStock(BuildContext context) => const StockScreen();
-
-Widget _openWallet(BuildContext context) => const ResellerWalletScreen();
-
-Widget _openExpiring(BuildContext context) => const ExpiringScreen();
-
-Widget _openOffers(BuildContext context) => const OffersScreen();
-
-Widget _openAssign(BuildContext context) => const AssignScreen();
-
-Widget _openTickets(BuildContext context) => const TicketListScreen();
-
-Widget _openClients(BuildContext context) => const ClientListScreen();
-
-Widget _openChat(BuildContext context) => const ChatListScreen();
-
-Widget _openCollection(BuildContext context) => const CollectionScreen();
-
-Widget _openApprovals(BuildContext context) => const ApprovalsScreen();
-
-Widget _openFund(BuildContext context) => const FundRequestsScreen();
-
-Widget _openDueList(BuildContext context) => const DueListScreen();
-
-List<Feature> featuresFor(StaffUser user) => [
-  for (final f in features)
-    if (f.allowed(user)) f,
-];
-
+/// The first page: the ERP dashboard for whoever may see it, and for the
+/// rest the greeting, their wallet and their own pages.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -304,38 +27,35 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final user = ref.watch(authProvider.select((a) => a.user));
-    final canTickets =
-        user != null &&
-        features.any((f) => f.screen == 'tickets' && f.allowed(user));
-    final canOffers =
-        user != null &&
-        features.any((f) => f.screen == 'offers' && f.allowed(user));
-    final canChat =
-        user != null &&
-        features.any((f) => f.screen == 'support_chat' && f.allowed(user));
-    final canFund =
-        user != null &&
-        features.any((f) => f.screen == 'fund_requests' && f.allowed(user));
-    NavTargets.fund = canFund ? () => const FundRequestsScreen() : null;
-    NavTargets.ticket = canTickets
+    final pages = user == null ? const <Feature>[] : featuresFor(user);
+    bool has(String id) => pages.any((f) => f.id == id);
+    NavTargets.fund = has('fund_requests')
+        ? () => const FundRequestsScreen()
+        : null;
+    NavTargets.ticket = has('tickets')
         ? (id) => TicketDetailScreen(ticketId: id)
         : null;
-    NavTargets.offers = canOffers
+    NavTargets.offers = has('offers')
         ? (offerId, _) => OffersScreen(offerId: offerId)
         : null;
-    NavTargets.chat = canChat
+    NavTargets.chat = has('support_chat')
         ? (id) => ChatThreadScreen(conversationId: id)
         : null;
 
     return RefreshIndicator(
       onRefresh: () {
-        ref.invalidate(walletSummaryProvider);
+        ref
+          ..invalidate(walletSummaryProvider)
+          ..invalidate(pendingProvider)
+          ..invalidate(dashboardProvider);
         return ref
             .read(authProvider.notifier)
             .refreshProfile()
             .catchError((_) {});
       },
       child: ListView(
+        key: const ValueKey('home'),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
           if (user == null) ...[
@@ -349,14 +69,28 @@ class HomeScreen extends ConsumerWidget {
             ),
           ] else ...[
             _Greeting(user: user),
-            if (user.staff == null)
+            // STF-13: only from an ERP that has the wallet API.
+            if (user.screens.contains('wallet')) const WalletBox(),
+            if (user.staff == null && !has(homePageId))
               MessageBanner(l.noStaffProfile, tone: BannerTone.info),
-            if (featuresFor(user).isEmpty) MessageBanner(l.noFeatures),
-            for (final (title, items) in _groups(l, featuresFor(user)))
-              if (items.isNotEmpty) ...[
-                SectionLabel(title),
-                _FeatureGrid(features: items),
-              ],
+            if (pages.isEmpty) MessageBanner(l.noFeatures),
+            if (has(homePageId))
+              const DashboardPanels()
+            else if (pages.isNotEmpty) ...[
+              SectionLabel(l.homeShortcuts),
+              IconTileGrid(
+                children: [
+                  for (final f in pages)
+                    IconTile(
+                      key: ValueKey('tile-${f.id}'),
+                      icon: f.icon,
+                      label: f.label(l),
+                      section: f.section,
+                      onTap: () => openPage(context, f),
+                    ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
@@ -364,125 +98,61 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// The buttons in the order of a working day: the field, the money, then
-/// the rest. A button nobody listed here still shows, under "office".
-List<(String, List<Feature>)> _groups(
-  AppLocalizations l,
-  List<Feature> features,
-) {
-  int group(Feature f) => switch (f.section) {
-    ErpSection.tickets => 0,
-    ErpSection.billing ||
-    ErpSection.approvals ||
-    ErpSection.resellers => 1,
-    ErpSection.accounts => f.screen == 'duty' ? 0 : 1,
-    ErpSection.customers || ErpSection.sms => 2,
-    ErpSection.network || ErpSection.inventory => 3,
-    _ => 4,
-  };
-  final titles = [
-    l.homeField,
-    l.homeMoney,
-    l.homeCustomers,
-    l.homeNetwork,
-    l.homeOffice,
-  ];
-  return [
-    for (final (i, title) in titles.indexed)
-      (
-        title,
-        [
-          for (final f in features)
-            if (group(f) == i) f,
-        ],
-      ),
-  ];
-}
-
-class _Greeting extends StatelessWidget {
+/// "Wednesday, 30 December 2026" and "Welcome, NAME", as the web dashboard.
+class _Greeting extends StatefulWidget {
   const _Greeting({required this.user});
   final StaffUser user;
 
   @override
-  Widget build(BuildContext context) {
-    final name = user.staff?.name ?? user.name;
-    final job = [
-      user.staff?.designation ??
-          user.roles.map((r) => r.replaceAll('_', ' ')).join(', '),
-      ?user.staff?.code,
-    ].where((v) => v.isNotEmpty).join(' · ');
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: brandPanel,
-      child: Column(
-        children: [
-          _person(context, name, job),
-          // STF-13: only from an ERP that has the wallet API.
-          if (user.screens.contains('wallet')) const WalletBox(),
-        ],
-      ),
-    );
-  }
-
-  Widget _person(BuildContext context, String name, String job) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 23,
-          backgroundColor: Colors.white24,
-          child: Text(
-            name.isEmpty ? '' : name.characters.first.toUpperCase(),
-            style: text.titleLarge?.copyWith(color: Colors.white),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l.hello(name),
-                style: text.titleLarge?.copyWith(color: Colors.white),
-              ),
-              if (job.isNotEmpty)
-                Text(
-                  job,
-                  style: text.bodyMedium?.copyWith(
-                    color: ErpColors.accent100,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  State<_Greeting> createState() => _GreetingState();
 }
 
-class _FeatureGrid extends StatelessWidget {
-  const _FeatureGrid({required this.features});
-  final List<Feature> features;
+class _GreetingState extends State<_Greeting> {
+  @override
+  void initState() {
+    super.initState();
+    initializeDateFormatting().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// The web writes the number in English digits in both languages.
+  static String _digits(String s) => s.replaceAllMapped(
+    RegExp('[০-৯]'),
+    (m) => '${m[0]!.codeUnitAt(0) - '০'.codeUnitAt(0)}',
+  );
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return IconTileGrid(
-      children: [
-        for (final f in features)
-          IconTile(
-            icon: f.icon,
-            label: f.label(l),
-            section: f.section,
-            onTap: f.open == null
-                ? null
-                : () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute<void>(builder: f.open!)),
-          ),
-      ],
+    final text = Theme.of(context).textTheme;
+    final name = widget.user.staff?.name ?? widget.user.name;
+    final lang = Localizations.localeOf(context).languageCode;
+    String? today;
+    try {
+      today = _digits(
+        DateFormat('EEEE, d MMMM y', lang).format(DateTime.now()),
+      );
+    } catch (_) {
+      // The month names are still loading: no date for one frame.
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(today ?? '', style: text.bodySmall),
+          Text(l.hello(name), style: text.titleLarge?.copyWith(fontSize: 20)),
+          if (widget.user.staff?.designation != null)
+            Text(
+              [
+                widget.user.staff!.designation!,
+                ?widget.user.staff!.code,
+              ].join(' · '),
+              style: text.bodySmall?.copyWith(color: ErpColors.slate500),
+            ),
+        ],
+      ),
     );
   }
 }

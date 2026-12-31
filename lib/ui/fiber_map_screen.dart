@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../nav/targets.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 import 'theme.dart';
 
 /// The web Fiber & GIS map (`fiber.view`), read-only: poles, joint boxes,
@@ -87,17 +88,8 @@ class _FiberMapScreenState extends ConsumerState<FiberMapScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final data = _data;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.featureFiber),
-        actions: [
-          IconButton(
-            tooltip: l.retry,
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+    return ErpScaffold(
+      pageId: 'fiber',
       body: data == null
           ? (_error == null
                 ? const Center(child: CircularProgressIndicator())
@@ -117,12 +109,7 @@ class _FiberMapScreenState extends ConsumerState<FiberMapScreen> {
                 key: const ValueKey('fiber-map'),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  PageHero(
-                    title: l.featureFiber,
-                    help: l.fiberHelp,
-                    icon: Icons.cable_outlined,
-                    section: ErpSection.network,
-                  ),
+                  PageHead('fiber', children: [_refresh(l)]),
                   _layers(l),
                   const SizedBox(height: 10),
                   _mapCard(context, l, data),
@@ -136,6 +123,16 @@ class _FiberMapScreenState extends ConsumerState<FiberMapScreen> {
             ),
     );
   }
+
+  Widget _refresh(AppLocalizations l) => Align(
+    alignment: Alignment.centerLeft,
+    child: OutlinedButton.icon(
+      onPressed: _loading ? null : _load,
+      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38)),
+      icon: const Icon(Icons.refresh, size: 18),
+      label: Text(l.refresh),
+    ),
+  );
 
   /// Layer switches, one per web legend entry, in its colour.
   Widget _layers(AppLocalizations l) => Wrap(

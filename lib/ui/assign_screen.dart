@@ -6,6 +6,7 @@ import '../api/staff_api.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 
 /// Office: the nearest technicians for a ticket, then assign or start an offer.
 /// Shown only when the user has `tickets.assign` or `tickets.manage`.
@@ -158,11 +159,12 @@ class _AssignScreenState extends ConsumerState<AssignScreen> {
       _loading = true;
       Future.microtask(_loadTickets);
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureAssign)),
+    return ErpScaffold(
+      pageId: 'tickets.assign',
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const PageHead('tickets.assign'),
           if (_error != null)
             MessageBanner(
               errorText(l, _error!, l.errGeneric),
@@ -174,13 +176,17 @@ class _AssignScreenState extends ConsumerState<AssignScreen> {
             else if (_tickets.isEmpty)
               MessageBanner(l.assignNoTickets)
             else
-              for (final ticket in _tickets)
-                ListTile(
-                  key: ValueKey('assign-ticket-${ticket.id}'),
-                  title: Text(ticket.subject),
-                  subtitle: Text(ticket.clientName ?? ''),
-                  onTap: () => _open(ticket.id),
-                ),
+              Panel(
+                children: [
+                  for (final ticket in _tickets)
+                    PanelTile(
+                      key: ValueKey('assign-ticket-${ticket.id}'),
+                      title: ticket.subject,
+                      subtitle: ticket.clientName,
+                      onTap: () => _open(ticket.id),
+                    ),
+                ],
+              ),
           ] else ...[
             TextField(
               key: const ValueKey('assign-ticket-id'),

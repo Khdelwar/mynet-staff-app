@@ -302,12 +302,6 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get tabHome;
 
-  /// No description provided for @tabAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get tabAccount;
-
   /// No description provided for @hello.
   ///
   /// In en, this message translates to:
@@ -353,13 +347,13 @@ abstract class AppLocalizations {
   /// No description provided for @featureCollection.
   ///
   /// In en, this message translates to:
-  /// **'Bill collection'**
+  /// **'Collections'**
   String get featureCollection;
 
   /// No description provided for @featureDueList.
   ///
   /// In en, this message translates to:
-  /// **'Due list'**
+  /// **'Due collection'**
   String get featureDueList;
 
   /// No description provided for @featureApprovals.
@@ -371,13 +365,13 @@ abstract class AppLocalizations {
   /// No description provided for @featureTickets.
   ///
   /// In en, this message translates to:
-  /// **'Tickets'**
+  /// **'Support Tickets'**
   String get featureTickets;
 
   /// No description provided for @featureClients.
   ///
   /// In en, this message translates to:
-  /// **'Clients'**
+  /// **'All Clients'**
   String get featureClients;
 
   /// No description provided for @featureChat.
@@ -389,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureHr.
   ///
   /// In en, this message translates to:
-  /// **'Attendance, leave & advance'**
+  /// **'My advance / leave'**
   String get featureHr;
 
   /// No description provided for @comingSoon.
@@ -1499,13 +1493,13 @@ abstract class AppLocalizations {
   /// No description provided for @featureSales.
   ///
   /// In en, this message translates to:
-  /// **'Sell products'**
+  /// **'Sell / Scan'**
   String get featureSales;
 
   /// No description provided for @featureWallet.
   ///
   /// In en, this message translates to:
-  /// **'Wallet'**
+  /// **'My Wallet'**
   String get featureWallet;
 
   /// No description provided for @workAdjustment.
@@ -2597,7 +2591,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureStock.
   ///
   /// In en, this message translates to:
-  /// **'Stock'**
+  /// **'Inventory'**
   String get featureStock;
 
   /// No description provided for @stockHelp.
@@ -2711,7 +2705,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureOlt.
   ///
   /// In en, this message translates to:
-  /// **'OLT'**
+  /// **'OLT Monitor'**
   String get featureOlt;
 
   /// No description provided for @oltHelp.
@@ -2897,7 +2891,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureFiber.
   ///
   /// In en, this message translates to:
-  /// **'Fiber map'**
+  /// **'Fiber & GIS'**
   String get featureFiber;
 
   /// No description provided for @fiberHelp.
@@ -3065,7 +3059,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureFund.
   ///
   /// In en, this message translates to:
-  /// **'Fund request / send'**
+  /// **'Fund'**
   String get featureFund;
 
   /// No description provided for @fundNew.
@@ -3248,36 +3242,6 @@ abstract class AppLocalizations {
   /// **'You sent ৳{amount} to {name}'**
   String fundYouSent(String amount, String name);
 
-  /// No description provided for @homeField.
-  ///
-  /// In en, this message translates to:
-  /// **'Field work'**
-  String get homeField;
-
-  /// No description provided for @homeMoney.
-  ///
-  /// In en, this message translates to:
-  /// **'Money'**
-  String get homeMoney;
-
-  /// No description provided for @homeCustomers.
-  ///
-  /// In en, this message translates to:
-  /// **'Customers'**
-  String get homeCustomers;
-
-  /// No description provided for @homeNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'Network and stock'**
-  String get homeNetwork;
-
-  /// No description provided for @homeOffice.
-  ///
-  /// In en, this message translates to:
-  /// **'Office'**
-  String get homeOffice;
-
   /// No description provided for @ticketLine.
   ///
   /// In en, this message translates to:
@@ -3349,12 +3313,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With all staff'**
   String get walletStaffTotal;
-
-  /// No description provided for @walletAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone's wallet'**
-  String get walletAll;
 
   /// No description provided for @walletCash.
   ///
@@ -3559,6 +3517,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes left this month: {count}'**
   String clientChangesLeft(String count);
+
+  /// No description provided for @navSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search menu…'**
+  String get navSearch;
+
+  /// No description provided for @navSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the menu matches.'**
+  String get navSearchNone;
+
+  /// No description provided for @navOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get navOpen;
+
+  /// No description provided for @navClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close menu'**
+  String get navClose;
+
+  /// No description provided for @navWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets'**
+  String get navWallets;
+
+  /// No description provided for @secOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get secOverview;
+
+  /// No description provided for @secApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get secApprovals;
+
+  /// No description provided for @secCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get secCustomers;
+
+  /// No description provided for @secBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get secBilling;
+
+  /// No description provided for @secResellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Resellers'**
+  String get secResellers;
+
+  /// No description provided for @secAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get secAccounts;
+
+  /// No description provided for @secHr.
+  ///
+  /// In en, this message translates to:
+  /// **'HR Management'**
+  String get secHr;
+
+  /// No description provided for @secTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get secTickets;
+
+  /// No description provided for @secNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get secNetwork;
+
+  /// No description provided for @secOltFiber.
+  ///
+  /// In en, this message translates to:
+  /// **'OLT & Fiber'**
+  String get secOltFiber;
+
+  /// No description provided for @secSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get secSms;
+
+  /// No description provided for @secInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get secInventory;
+
+  /// No description provided for @secSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get secSystem;
+
+  /// No description provided for @headerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a client'**
+  String get headerSearch;
+
+  /// No description provided for @headerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters of the name, ID, phone or PPPoE.'**
+  String get headerSearchHint;
+
+  /// No description provided for @headerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get headerProfile;
+
+  /// No description provided for @pendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get pendingTitle;
+
+  /// No description provided for @pendingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting.'**
+  String get pendingNone;
+
+  /// No description provided for @helpClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, filter by POP, package or status.'**
+  String get helpClients;
+
+  /// No description provided for @helpDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes money, and how much, by POP.'**
+  String get helpDue;
+
+  /// No description provided for @helpApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash handovers and expenses waiting for an approver.'**
+  String get helpApprovals;
+
+  /// No description provided for @helpCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Recharge clients and record cash here. Field cash stays in hand until handover.'**
+  String get helpCollection;
+
+  /// No description provided for @helpResellerWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance and recharges.'**
+  String get helpResellerWallet;
+
+  /// No description provided for @helpExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients about to expire. Recharge them from here.'**
+  String get helpExpiring;
+
+  /// No description provided for @helpFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for money or send it; the named person approves.'**
+  String get helpFund;
+
+  /// No description provided for @helpWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Who holds how much fund and cash.'**
+  String get helpWallets;
+
+  /// No description provided for @helpStaffMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff on duty and open tickets on the map.'**
+  String get helpStaffMap;
+
+  /// No description provided for @helpHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for an advance or leave, and see your history.'**
+  String get helpHr;
+
+  /// No description provided for @helpDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and end your duty. Location is sent only while on duty.'**
+  String get helpDuty;
+
+  /// No description provided for @helpTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'All support tickets, their status and who is on them.'**
+  String get helpTickets;
+
+  /// No description provided for @helpOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs near you. Accept or decline before the time runs out.'**
+  String get helpOffers;
+
+  /// No description provided for @helpAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a ticket and give it to a technician nearby.'**
+  String get helpAssign;
+
+  /// No description provided for @helpChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from clients in the app and portal. Reply here; they see it at once.'**
+  String get helpChat;
+
+  /// No description provided for @helpSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan an item, pick the client, take payment.'**
+  String get helpSales;
+
+  /// No description provided for @dashThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get dashThisMonth;
+
+  /// No description provided for @dashThisMonthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection and income, with last month\'s collection'**
+  String get dashThisMonthHint;
+
+  /// No description provided for @dashCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get dashCollection;
+
+  /// No description provided for @dashIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get dashIncome;
+
+  /// No description provided for @dashLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month (collection)'**
+  String get dashLastMonth;
+
+  /// No description provided for @dashTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get dashTotal;
+
+  /// No description provided for @dashDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get dashDaily;
+
+  /// No description provided for @dashDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String dashDay(int day);
+
+  /// No description provided for @dashByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients by status'**
+  String get dashByStatus;
+
+  /// No description provided for @dashAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get dashAttention;
+
+  /// No description provided for @dashAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to look at now.'**
+  String get dashAllClear;
+
+  /// No description provided for @dashAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get dashAdmin;
+
+  /// No description provided for @dashReseller.
+  ///
+  /// In en, this message translates to:
+  /// **'Reseller'**
+  String get dashReseller;
+
+  /// No description provided for @homeShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s work'**
+  String get homeShortcuts;
+
+  /// No description provided for @clientProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get clientProfile;
+
+  /// No description provided for @clientContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get clientContact;
+
+  /// No description provided for @clientDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'ONU / device'**
+  String get clientDevice;
+
+  /// No description provided for @clientLineCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet? Check'**
+  String get clientLineCheck;
+
+  /// No description provided for @clientLineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See if the line is up now'**
+  String get clientLineHint;
+
+  /// No description provided for @clientLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line check'**
+  String get clientLineTitle;
+
+  /// No description provided for @clientGroupBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get clientGroupBilling;
+
+  /// No description provided for @clientGroupSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get clientGroupSupport;
+
+  /// No description provided for @clientChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get clientChange;
+
+  /// No description provided for @languageShortEn.
+  ///
+  /// In en, this message translates to:
+  /// **'EN'**
+  String get languageShortEn;
+
+  /// No description provided for @languageShortBn.
+  ///
+  /// In en, this message translates to:
+  /// **'বাং'**
+  String get languageShortBn;
+
+  /// No description provided for @navTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP Operations'**
+  String get navTagline;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
 }
 
 class _AppLocalizationsDelegate

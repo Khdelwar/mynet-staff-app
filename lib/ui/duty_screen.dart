@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../state/duty.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 
 class DutyScreen extends ConsumerStatefulWidget {
   const DutyScreen({super.key});
@@ -204,13 +205,14 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final duty = _duty;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureDuty)),
+    return ErpScaffold(
+      pageId: 'duty',
       body: _loading && duty == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const PageHead('duty'),
                 if (_error != null)
                   MessageBanner(
                     errorText(l, _error!, l.errGeneric),

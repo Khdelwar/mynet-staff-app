@@ -118,9 +118,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get tabHome => 'হোম';
 
   @override
-  String get tabAccount => 'অ্যাকাউন্ট';
-
-  @override
   String hello(String name) {
     return 'স্বাগতম, $name';
   }
@@ -145,25 +142,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get yourWork => 'আপনার কাজ';
 
   @override
-  String get featureCollection => 'বিল কালেকশন';
+  String get featureCollection => 'কালেকশন';
 
   @override
-  String get featureDueList => 'বকেয়া তালিকা';
+  String get featureDueList => 'বকেয়া কালেকশন';
 
   @override
   String get featureApprovals => 'অনুমোদন';
 
   @override
-  String get featureTickets => 'টিকেট';
+  String get featureTickets => 'সাপোর্ট টিকেট';
 
   @override
-  String get featureClients => 'ক্লায়েন্ট';
+  String get featureClients => 'সব ক্লায়েন্ট';
 
   @override
   String get featureChat => 'সাপোর্ট চ্যাট';
 
   @override
-  String get featureHr => 'হাজিরা, ছুটি ও অগ্রিম';
+  String get featureHr => 'আমার অগ্রিম / ছুটি';
 
   @override
   String get comingSoon => 'পরের আপডেটে আসছে';
@@ -626,7 +623,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get clientsAdvance => 'অগ্রিম';
 
   @override
-  String get clientsBalance => 'ব্যালেন্স';
+  String get clientsBalance => 'ব্যালান্স';
 
   @override
   String get clientsPppoe => 'PPPoE';
@@ -759,10 +756,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featureExpiring => 'মেয়াদ শেষ হচ্ছে';
 
   @override
-  String get featureSales => 'মাল বিক্রি';
+  String get featureSales => 'বিক্রি / স্ক্যান';
 
   @override
-  String get featureWallet => 'ওয়ালেট';
+  String get featureWallet => 'আমার ওয়ালেট';
 
   @override
   String get workAdjustment => 'প্যাকেজ বদলের হিসাব';
@@ -1333,7 +1330,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mapShowAll => 'সবাইকে দেখুন';
 
   @override
-  String get featureStock => 'স্টক';
+  String get featureStock => 'ইনভেন্টরি';
 
   @override
   String get stockHelp =>
@@ -1397,7 +1394,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get stockAllStatuses => 'সব';
 
   @override
-  String get featureOlt => 'OLT';
+  String get featureOlt => 'ওএলটি মনিটর';
 
   @override
   String get oltHelp => 'ERP-র OLT পেজের একই তথ্য। এখান থেকে শুধু দেখা যায়।';
@@ -1494,7 +1491,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get oltNoClient => 'ক্লায়েন্ট নেই';
 
   @override
-  String get featureFiber => 'ফাইবার ম্যাপ';
+  String get featureFiber => 'ফাইবার ও GIS';
 
   @override
   String get fiberHelp =>
@@ -1583,7 +1580,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fiberPlanned => 'পরিকল্পনায়';
 
   @override
-  String get featureFund => 'ফান্ড চাওয়া / পাঠানো';
+  String get featureFund => 'ফান্ড';
 
   @override
   String get fundNew => 'নতুন';
@@ -1686,21 +1683,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get homeField => 'মাঠের কাজ';
-
-  @override
-  String get homeMoney => 'টাকা ও বিল';
-
-  @override
-  String get homeCustomers => 'গ্রাহক';
-
-  @override
-  String get homeNetwork => 'নেটওয়ার্ক ও স্টক';
-
-  @override
-  String get homeOffice => 'অফিস';
-
-  @override
   String get ticketLine => 'লাইনের তথ্য';
 
   @override
@@ -1735,9 +1717,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get walletStaffTotal => 'সব স্টাফের কাছে মোট';
-
-  @override
-  String get walletAll => 'সবার ওয়ালেট';
 
   @override
   String get walletCash => 'হাতে নগদ';
@@ -1785,7 +1764,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get clientDiscount => 'ডিসকাউন্ট';
 
   @override
-  String get clientDiscountHelp => 'প্রতি বিলে এই টাকা কম ধরা হবে। বন্ধ করতে 0 লিখুন।';
+  String get clientDiscountHelp =>
+      'প্রতি বিলে এই টাকা কম ধরা হবে। বন্ধ করতে 0 লিখুন।';
 
   @override
   String get clientNote => 'নোট';
@@ -1842,4 +1822,210 @@ class AppLocalizationsBn extends AppLocalizations {
   String clientChangesLeft(String count) {
     return 'এই মাসে আর $count বার বদলানো যাবে';
   }
+
+  @override
+  String get navSearch => 'মেনুতে খুঁজুন…';
+
+  @override
+  String get navSearchNone => 'মেনুতে মিল নেই।';
+
+  @override
+  String get navOpen => 'মেনু';
+
+  @override
+  String get navClose => 'মেনু বন্ধ';
+
+  @override
+  String get navWallets => 'ওয়ালেট';
+
+  @override
+  String get secOverview => 'ওভারভিউ';
+
+  @override
+  String get secApprovals => 'অনুমোদন';
+
+  @override
+  String get secCustomers => 'গ্রাহক';
+
+  @override
+  String get secBilling => 'বিলিং';
+
+  @override
+  String get secResellers => 'রিসেলার';
+
+  @override
+  String get secAccounts => 'হিসাব';
+
+  @override
+  String get secHr => 'এইচআর ম্যানেজমেন্ট';
+
+  @override
+  String get secTickets => 'টিকেট';
+
+  @override
+  String get secNetwork => 'নেটওয়ার্ক';
+
+  @override
+  String get secOltFiber => 'OLT ও ফাইবার';
+
+  @override
+  String get secSms => 'এসএমএস';
+
+  @override
+  String get secInventory => 'ইনভেন্টরি';
+
+  @override
+  String get secSystem => 'সিস্টেম';
+
+  @override
+  String get headerSearch => 'ক্লায়েন্ট খুঁজুন';
+
+  @override
+  String get headerSearchHint =>
+      'নাম, আইডি, ফোন বা PPPoE-র অন্তত ২ অক্ষর লিখুন।';
+
+  @override
+  String get headerProfile => 'প্রোফাইল';
+
+  @override
+  String get pendingTitle => 'আপনার অপেক্ষায়';
+
+  @override
+  String get pendingNone => 'কিছু অপেক্ষায় নেই।';
+
+  @override
+  String get helpClients => 'খুঁজুন, পপ, প্যাকেজ বা অবস্থা দিয়ে ছাঁকুন।';
+
+  @override
+  String get helpDue => 'কে কত টাকা বাকি রেখেছে, পপ অনুযায়ী।';
+
+  @override
+  String get helpApprovals => 'অনুমোদনের অপেক্ষায় থাকা ক্যাশ জমা আর খরচ।';
+
+  @override
+  String get helpCollection =>
+      'ক্লায়েন্ট রিচার্জ ও ক্যাশ এখানে লিখুন। মাঠের ক্যাশ হ্যান্ডওভার পর্যন্ত হাতে থাকে।';
+
+  @override
+  String get helpResellerWallet => 'আপনার ব্যালান্স আর রিচার্জ।';
+
+  @override
+  String get helpExpiring =>
+      'যাদের মেয়াদ শেষ হয়ে আসছে। এখান থেকেই রিচার্জ করুন।';
+
+  @override
+  String get helpFund => 'টাকা চান বা পাঠান; যার নাম দেওয়া, তিনি অনুমোদন দেন।';
+
+  @override
+  String get helpWallets => 'কার কাছে কত ফান্ড আর হাতে কত ক্যাশ।';
+
+  @override
+  String get helpStaffMap => 'ডিউটিতে থাকা স্টাফ আর খোলা টিকেট ম্যাপে।';
+
+  @override
+  String get helpHr => 'অগ্রিম বা ছুটি চান, আর আগেরগুলো দেখুন।';
+
+  @override
+  String get helpDuty =>
+      'ডিউটি শুরু আর শেষ করুন। শুধু ডিউটির সময় লোকেশন যায়।';
+
+  @override
+  String get helpTickets => 'সব সাপোর্ট টিকেট, অবস্থা আর কে দেখছেন।';
+
+  @override
+  String get helpOffers =>
+      'আপনার কাছের কাজ। সময় শেষ হওয়ার আগে নিন বা না বলুন।';
+
+  @override
+  String get helpAssign => 'টিকেট বেছে কাছের টেকনিশিয়ানকে দিন।';
+
+  @override
+  String get helpChat =>
+      'অ্যাপ আর পোর্টাল থেকে গ্রাহকের মেসেজ। এখানে উত্তর দিন, তারা সাথে সাথে দেখবেন।';
+
+  @override
+  String get helpSales => 'জিনিস স্ক্যান করুন, ক্লায়েন্ট বাছুন, টাকা নিন।';
+
+  @override
+  String get dashThisMonth => 'এ মাস';
+
+  @override
+  String get dashThisMonthHint => 'কালেকশন আর আয়, সাথে গত মাসের কালেকশন';
+
+  @override
+  String get dashCollection => 'কালেকশন';
+
+  @override
+  String get dashIncome => 'আয়';
+
+  @override
+  String get dashLastMonth => 'গত মাস (কালেকশন)';
+
+  @override
+  String get dashTotal => 'মোট';
+
+  @override
+  String get dashDaily => 'দৈনিক';
+
+  @override
+  String dashDay(int day) {
+    return 'তারিখ $day';
+  }
+
+  @override
+  String get dashByStatus => 'অবস্থা অনুযায়ী গ্রাহক';
+
+  @override
+  String get dashAttention => 'নজর দিতে হবে';
+
+  @override
+  String get dashAllClear => 'এখন কিছু দেখার নেই।';
+
+  @override
+  String get dashAdmin => 'অ্যাডমিন';
+
+  @override
+  String get dashReseller => 'রিসেলার';
+
+  @override
+  String get homeShortcuts => 'আজকের কাজ';
+
+  @override
+  String get clientProfile => 'প্রোফাইল';
+
+  @override
+  String get clientContact => 'যোগাযোগ';
+
+  @override
+  String get clientDevice => 'ONU / ডিভাইস';
+
+  @override
+  String get clientLineCheck => 'নেট নেই? চেক করুন';
+
+  @override
+  String get clientLineHint => 'লাইন এখন চালু কিনা দেখুন';
+
+  @override
+  String get clientLineTitle => 'লাইন চেক';
+
+  @override
+  String get clientGroupBilling => 'বিলিং';
+
+  @override
+  String get clientGroupSupport => 'সাপোর্ট';
+
+  @override
+  String get clientChange => 'বদলান';
+
+  @override
+  String get languageShortEn => 'EN';
+
+  @override
+  String get languageShortBn => 'বাং';
+
+  @override
+  String get navTagline => 'আইএসপি অপারেশন';
+
+  @override
+  String get refresh => 'রিফ্রেশ';
 }

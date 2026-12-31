@@ -6,6 +6,7 @@ import '../api/staff_api.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
   const ChatListScreen({super.key});
@@ -59,59 +60,65 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureChat)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
+    return ErpScaffold(
+      pageId: 'support_chat',
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          key: const ValueKey('chats'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            const PageHead('support_chat'),
+            TextField(
               key: const ValueKey('chat-search'),
               controller: _search,
-              decoration: InputDecoration(labelText: l.chatsSearch),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l.chatsSearch,
+                prefixIcon: const Icon(Icons.search),
+              ),
               onSubmitted: (_) => _load(),
             ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                key: const ValueKey('chats'),
-                physics: const AlwaysScrollableScrollPhysics(),
+            const SizedBox(height: 12),
+            if (_error != null)
+              MessageBanner(
+                errorText(l, _error!, l.errGeneric),
+                tone: BannerTone.error,
+              ),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_threads.isEmpty)
+              MessageBanner(l.chatsEmpty)
+            else
+              Panel(
                 children: [
-                  if (_error != null)
-                    MessageBanner(
-                      errorText(l, _error!, l.errGeneric),
-                      tone: BannerTone.error,
-                    ),
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (_threads.isEmpty)
-                    MessageBanner(l.chatsEmpty)
-                  else
-                    for (final thread in _threads)
-                      ListTile(
-                        key: ValueKey('chat-${thread.id}'),
-                        title: Text(thread.clientName ?? '—'),
-                        subtitle: Text(thread.preview ?? ''),
-                        trailing: thread.unread > 0
-                            ? Text(l.chatsUnread(thread.unread))
-                            : null,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                ChatThreadScreen(conversationId: thread.id),
-                          ),
+                  for (final thread in _threads)
+                    PanelTile(
+                      key: ValueKey('chat-${thread.id}'),
+                      title: thread.clientName ?? '—',
+                      subtitle: thread.preview,
+                      leading: Initial(thread.clientName ?? ''),
+                      trailing: thread.unread > 0
+                          ? StatusBadge(
+                              l.chatsUnread(thread.unread),
+                              tone: BadgeTone.danger,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              ChatThreadScreen(conversationId: thread.id),
                         ),
                       ),
+                    ),
                 ],
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

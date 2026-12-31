@@ -7,6 +7,8 @@ import '../api/staff_api.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
+import 'work_screens.dart';
 
 class DueListScreen extends ConsumerStatefulWidget {
   const DueListScreen({super.key});
@@ -68,73 +70,137 @@ class _DueListScreenState extends ConsumerState<DueListScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureDueList)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
+    final canRecharge =
+        ref.watch(authProvider.select((a) => a.user))?.mayRecharge ?? false;
+    return ErpScaffold(
+      pageId: 'due_list',
+      body: RefreshIndicator(
+        onRefresh: () => _load(reset: true),
+        child: ListView(
+          key: const ValueKey('due-list'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            const PageHead('due_list'),
+            TextField(
               key: const ValueKey('due-search'),
               controller: _search,
-              decoration: InputDecoration(labelText: l.collectionSearch),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l.collectionSearch,
+                prefixIcon: const Icon(Icons.search),
+              ),
               onSubmitted: (_) => _load(reset: true),
             ),
-          ),
-          Expanded(
-            child: ListView(
-              key: const ValueKey('due-list'),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                if (_error != null)
-                  MessageBanner(
-                    errorText(l, _error!, l.errGeneric),
-                    tone: BannerTone.error,
-                  ),
-                if (_clients.isEmpty && !_loading) MessageBanner(l.dueEmpty),
-                for (final client in _clients)
-                  Card(
-                    key: ValueKey('due-${client.id}'),
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(client.name ?? '—'),
-                      subtitle: Text(client.code ?? ''),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            taka(client.due),
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                          ),
-                          if (client.phone != null)
-                            IconButton(
-                              tooltip: l.ticketCall,
-                              onPressed: () => launchUrl(
-                                Uri(scheme: 'tel', path: client.phone),
-                              ),
-                              icon: const Icon(Icons.call),
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                        ],
-                      ),
+            const SizedBox(height: 12),
+            if (_error != null)
+              MessageBanner(
+                errorText(l, _error!, l.errGeneric),
+                tone: BannerTone.error,
+              ),
+            if (_clients.isEmpty && !_loading && _error == null)
+              MessageBanner(l.dueEmpty),
+            if (_clients.isNotEmpty)
+              Panel(
+                children: [
+                  for (final client in _clients) _row(l, client, canRecharge),
+                ],
+              ),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            if (!_loading && _page < _lastPage)
+              OutlinedButton(
+                onPressed: () => _load(reset: false),
+                child: Text(l.collectionMore),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(AppLocalizations l, CollectionClient client, bool canRecharge) {
+    final theme = Theme.of(context);
+    final phone = client.phone;
+    return Padding(
+      key: ValueKey('due-${client.id}'),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      client.name ?? '—',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(client.code ?? '', style: monoStyle(context)),
+                    if (phone != null)
+                      Text(phone, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(l.clientsDue, style: theme.textTheme.bodySmall),
+                  Text(
+                    taka(client.due),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.error,
                     ),
                   ),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
+                ],
+              ),
+            ],
+          ),
+          if (canRecharge || phone != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                if (canRecharge)
+                  Expanded(
+                    child: FilledButton(
+                      key: ValueKey('due-recharge-${client.id}'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 42),
+                      ),
+                      onPressed: () async {
+                        final done = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (_) => RechargeScreen(
+                              clientId: client.id,
+                              clientName: client.name ?? '',
+                            ),
+                          ),
+                        );
+                        if (done == true && mounted) await _load(reset: true);
+                      },
+                      child: Text(l.workRecharge),
+                    ),
                   ),
-                if (!_loading && _page < _lastPage)
-                  OutlinedButton(
-                    onPressed: () => _load(reset: false),
-                    child: Text(l.collectionMore),
+                if (canRecharge && phone != null) const SizedBox(width: 8),
+                if (phone != null)
+                  Expanded(
+                    flex: canRecharge ? 0 : 1,
+                    child: SoftButton(
+                      label: l.ticketCall,
+                      onPressed: () =>
+                          launchUrl(Uri(scheme: 'tel', path: phone)),
+                    ),
                   ),
               ],
             ),
-          ),
+          ],
         ],
       ),
     );

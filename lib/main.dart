@@ -38,7 +38,8 @@ class StaffApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: erpTheme(Brightness.light),
-      darkTheme: erpTheme(Brightness.dark),
+      // The ERP has one look, light: so does the app, whatever the phone says.
+      themeMode: ThemeMode.light,
       home: !auth.ready
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : !auth.signedIn

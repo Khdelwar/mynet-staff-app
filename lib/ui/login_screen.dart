@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/models.dart';
@@ -8,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../login_id.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'theme.dart';
 
 /// ERP email + password, then the 2FA code when the user has it on.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -114,60 +116,100 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final step = _twoFactor;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              // ERP sign-in page: the form sits in one white card.
-              child: Card(
+      backgroundColor: Colors.white,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            // The web sign-in page on a phone: the fibre map across the top,
+            // the logo box over its edge, the form on white.
+            SizedBox(
+              height: 228,
+              child: Stack(
+                children: [
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 180,
+                    child: ColoredBox(
+                      color: FibreScene.night,
+                      child: ClipRect(
+                        child: CustomPaint(painter: FibreScene()),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 12,
+                    top: MediaQuery.paddingOf(context).top + 4,
+                    child: TextButton.icon(
+                      onPressed: ref.read(localeProvider.notifier).toggle,
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor: FibreScene.night.withValues(
+                          alpha: 0.7,
+                        ),
+                      ),
+                      icon: const Icon(Icons.language, size: 18),
+                      label: Text(l.languageToggle),
+                    ),
+                  ),
+                  Positioned(
+                    left: 24,
+                    bottom: 0,
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: ErpColors.slate200),
+                      ),
+                      child: const BrandMark(size: 56),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
                   child: Form(
                     key: _form,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            if (step != null)
-                              TextButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => setState(() {
-                                        _twoFactor = null;
-                                        _error = null;
-                                      }),
-                                icon: const Icon(Icons.arrow_back),
-                                label: Text(l.back),
-                              ),
-                            const Spacer(),
-                            TextButton.icon(
-                              onPressed: ref
-                                  .read(localeProvider.notifier)
-                                  .toggle,
-                              icon: const Icon(Icons.language),
-                              label: Text(l.languageToggle),
+                        if (step != null)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => setState(() {
+                                      _twoFactor = null;
+                                      _error = null;
+                                    }),
+                              icon: const Icon(Icons.arrow_back),
+                              label: Text(l.back),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        const Center(child: BrandMark(size: 56)),
-                        const SizedBox(height: 14),
+                          ),
                         Text(
                           l.appTitle,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontSize: 24,
+                          ),
                         ),
                         Text(
                           step == null ? l.loginTitle : l.twoFactorTitle,
-                          textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                            color: ErpColors.slate500,
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 22),
                         if (ended && step == null && _error == null)
                           MessageBanner(
                             endMessage ?? l.sessionEnded,
@@ -179,6 +221,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           MessageBanner(_error!, tone: BannerTone.error),
                         FilledButton(
                           key: const ValueKey('submit'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _signInBlue,
+                            disabledBackgroundColor: _signInBlue.withValues(
+                              alpha: 0.5,
+                            ),
+                          ),
                           onPressed: _busy
                               ? null
                               : (step == null ? _signIn : _verify),
@@ -187,6 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   dimension: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
+                                    color: Colors.white,
                                   ),
                                 )
                               : Text(
@@ -197,11 +246,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         if (step == null) ...[
                           const SizedBox(height: 20),
-                          Text(
-                            l.loginHelp,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall,
-                          ),
+                          Text(l.loginHelp, style: theme.textTheme.bodySmall),
                         ],
                       ],
                     ),
@@ -209,11 +254,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
+
+  /// As the web form: the label above its field.
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: ErpColors.slate700),
+    ),
+  );
 
   List<Widget> _credentials(
     AppLocalizations l,
@@ -221,6 +276,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String? saved,
   ) => [
     if (showServer) ...[
+      _label(l.serverLabel),
       TextFormField(
         key: const ValueKey('server'),
         controller: _server,
@@ -229,7 +285,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         autocorrect: false,
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(
-          labelText: l.serverLabel,
           hintText: l.serverHint,
           helperText: l.serverHelp,
           helperMaxLines: 3,
@@ -260,6 +315,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       const SizedBox(height: 8),
     ],
+    _label(l.loginIdentifier),
     TextFormField(
       key: const ValueKey('email'),
       controller: _email,
@@ -267,10 +323,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.email],
       textInputAction: TextInputAction.next,
-      decoration: InputDecoration(
-        labelText: l.loginIdentifier,
-        prefixIcon: const Icon(Icons.email_outlined),
-      ),
+      decoration: InputDecoration(prefixIcon: const Icon(Icons.email_outlined)),
       validator: (v) {
         final value = (v ?? '').trim();
         if (value.isEmpty) return l.fieldRequired;
@@ -279,6 +332,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       },
     ),
     const SizedBox(height: 14),
+    _label(l.loginPassword),
     TextFormField(
       key: const ValueKey('password'),
       controller: _password,
@@ -287,7 +341,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       autofillHints: const [AutofillHints.password],
       onFieldSubmitted: (_) => _signIn(),
       decoration: InputDecoration(
-        labelText: l.loginPassword,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           tooltip: l.showPassword,
@@ -297,7 +350,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       validator: (v) => (v ?? '').isEmpty ? l.fieldRequired : null,
     ),
-    const SizedBox(height: 16),
+    const SizedBox(height: 20),
   ];
 
   List<Widget> _codeStep(AppLocalizations l, TwoFactorNeeded step) => [
@@ -325,4 +378,93 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ),
     const SizedBox(height: 8),
   ];
+}
+
+const _signInBlue = Color(0xFF1D4ED8);
+
+/// The web sign-in page's fibre map (`x-guest-network`): one trunk line,
+/// splitters, and lit homes, at the same coordinates.
+class FibreScene extends CustomPainter {
+  const FibreScene();
+
+  static const night = Color(0xFF0B2C4D);
+  static const _trunk = Color(0xFFF58220);
+  static const _branches = [
+    [270, 270, 230, 330, 200, 340, 170, 400],
+    [270, 270, 300, 340, 330, 350, 350, 420],
+    [270, 270, 280, 200, 260, 150, 290, 90],
+    [540, 190, 520, 130, 480, 120, 470, 60],
+    [540, 190, 580, 130, 620, 130, 650, 80],
+    [540, 190, 550, 270, 520, 310, 530, 380],
+    [677, 264, 700, 350, 680, 390, 710, 450],
+    [677, 264, 720, 230, 750, 220, 760, 170],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 800);
+    final fibre = Paint()
+      ..color = const Color(0xFF2F6C9F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    Path curve(List<int> b) => Path()
+      ..moveTo(b[0] * 1.0, b[1] * 1.0)
+      ..cubicTo(
+        b[2] * 1.0,
+        b[3] * 1.0,
+        b[4] * 1.0,
+        b[5] * 1.0,
+        b[6] * 1.0,
+        b[7] * 1.0,
+      );
+    for (final b in _branches) {
+      canvas.drawPath(curve(b), fibre);
+    }
+    final trunk = Paint()
+      ..color = _trunk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4;
+    canvas.drawPath(
+      Path()
+        ..moveTo(-20, 150)
+        ..cubicTo(120, 150, 150, 260, 270, 270)
+        ..cubicTo(390, 280, 430, 170, 540, 190)
+        ..cubicTo(650, 210, 700, 330, 830, 300),
+      trunk,
+    );
+    for (final at in const [
+      Offset(270, 270),
+      Offset(540, 190),
+      Offset(677, 264),
+    ]) {
+      canvas
+        ..drawCircle(at, 9, Paint()..color = night)
+        ..drawCircle(at, 9, trunk);
+    }
+    final wall = Paint()..color = const Color(0xFF164A78);
+    final edge = Paint()
+      ..color = const Color(0xFF4C9BD6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round;
+    final light = Paint()..color = const Color(0xFFFFC069);
+    for (final b in _branches) {
+      final x = b[6] * 1.0;
+      final y = b[7] * 1.0;
+      final home = Path()
+        ..moveTo(x - 22, y)
+        ..lineTo(x, y - 18)
+        ..lineTo(x + 22, y)
+        ..lineTo(x + 22, y + 28)
+        ..lineTo(x - 22, y + 28)
+        ..close();
+      canvas
+        ..drawPath(home, wall)
+        ..drawPath(home, edge)
+        ..drawRect(Rect.fromLTWH(x - 7, y + 6, 14, 12), light);
+    }
+  }
+
+  @override
+  bool shouldRepaint(FibreScene oldDelegate) => false;
 }

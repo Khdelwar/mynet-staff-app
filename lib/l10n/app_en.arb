@@ -34,7 +34,6 @@
   "twoFactorTelegram": "We sent a code on Telegram.",
   "twoFactorTotp": "Open your authenticator app and enter its code.",
   "tabHome": "Home",
-  "tabAccount": "Account",
   "hello": "Hello, {name}",
   "@hello": {
     "placeholders": {
@@ -49,13 +48,13 @@
   "noStaffProfile": "This login has no staff profile in HR. Ask the admin to link one.",
   "homeLoadFailed": "Couldn't load your details.",
   "yourWork": "Your work",
-  "featureCollection": "Bill collection",
-  "featureDueList": "Due list",
+  "featureCollection": "Collections",
+  "featureDueList": "Due collection",
   "featureApprovals": "Approvals",
-  "featureTickets": "Tickets",
-  "featureClients": "Clients",
+  "featureTickets": "Support Tickets",
+  "featureClients": "All Clients",
   "featureChat": "Support chat",
-  "featureHr": "Attendance, leave & advance",
+  "featureHr": "My advance / leave",
   "comingSoon": "Coming in the next update",
   "noFeatures": "Your role has no app features yet. Use the ERP website.",
   "accountTitle": "Account",
@@ -345,8 +344,8 @@
   "approvalsApprove": "Approve",
   "featureDashboard": "Dashboard",
   "featureExpiring": "Expiring clients",
-  "featureSales": "Sell products",
-  "featureWallet": "Wallet",
+  "featureSales": "Sell / Scan",
+  "featureWallet": "My Wallet",
   "workAdjustment": "Package change",
   "workAdvances": "Advances",
   "workAmount": "Amount",
@@ -594,7 +593,7 @@
   "mapTicket": "Ticket",
   "mapLoadFailed": "Could not load the map.",
   "mapShowAll": "Show everyone",
-  "featureStock": "Stock",
+  "featureStock": "Inventory",
   "stockHelp": "The ERP's stock lists. View only; stock moves from tickets, scan and sale.",
   "stockTabMine": "With me",
   "stockTabAll": "All stock",
@@ -634,7 +633,7 @@
   "stockUseOnly": "Use only",
   "stockLoadFailed": "Could not load stock.",
   "stockAllStatuses": "All",
-  "featureOlt": "OLT",
+  "featureOlt": "OLT Monitor",
   "oltHelp": "The ERP's OLT pages. View only.",
   "oltOnus": "ONUs",
   "oltOnline": "Online",
@@ -679,7 +678,7 @@
   "oltSearchOnu": "Serial, MAC, port or description",
   "oltLoadFailed": "Could not load the OLT data.",
   "oltNoClient": "No client",
-  "featureFiber": "Fiber map",
+  "featureFiber": "Fiber & GIS",
   "fiberHelp": "The ERP's Fiber & GIS map. View only; adding or editing is on the web.",
   "fiberPole": "Pole",
   "fiberJoint": "Joint",
@@ -724,7 +723,7 @@
   "fiberActive": "Active",
   "fiberInactive": "Inactive",
   "fiberPlanned": "Planned",
-  "featureFund": "Fund request / send",
+  "featureFund": "Fund",
   "fundNew": "New",
   "fundTabMine": "Waiting for me",
   "fundTabSent": "History",
@@ -751,20 +750,57 @@
   "fundRejected": "Rejected",
   "fundCancelled": "Taken back",
   "fundPartial": "Partly accepted: ৳{amount}",
-  "@fundPartial": {"placeholders": {"amount": {"type": "String"}}},
+  "@fundPartial": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "fundAsksYou": "{name} asks you for ৳{amount}",
-  "@fundAsksYou": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
+  "@fundAsksYou": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fundSendsYou": "{name} sends you ৳{amount}",
-  "@fundSendsYou": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
+  "@fundSendsYou": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fundYouAsked": "You asked {name} for ৳{amount}",
-  "@fundYouAsked": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
+  "@fundYouAsked": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fundYouSent": "You sent ৳{amount} to {name}",
-  "@fundYouSent": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
-  "homeField": "Field work",
-  "homeMoney": "Money",
-  "homeCustomers": "Customers",
-  "homeNetwork": "Network and stock",
-  "homeOffice": "Office",
+  "@fundYouSent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ticketLine": "Line details",
   "clientActive": "Active",
   "clientExpired": "Expired",
@@ -777,7 +813,6 @@
   "walletBalance": "Total in the wallet",
   "walletOfficeOwes": "Office owes",
   "walletStaffTotal": "With all staff",
-  "walletAll": "Everyone's wallet",
   "walletCash": "Cash in hand",
   "walletFund": "Fund",
   "walletFundButton": "Ask / send fund",
@@ -812,5 +847,84 @@
   "historyActivity": "Changes",
   "historyEmpty": "Nothing here yet.",
   "clientChangesLeft": "Changes left this month: {count}",
-  "@clientChangesLeft": {"placeholders": {"count": {"type": "String"}}}
+  "@clientChangesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "navSearch": "Search menu…",
+  "navSearchNone": "Nothing in the menu matches.",
+  "navOpen": "Menu",
+  "navClose": "Close menu",
+  "navWallets": "Wallets",
+  "secOverview": "Overview",
+  "secApprovals": "Approvals",
+  "secCustomers": "Customers",
+  "secBilling": "Billing",
+  "secResellers": "Resellers",
+  "secAccounts": "Accounts",
+  "secHr": "HR Management",
+  "secTickets": "Tickets",
+  "secNetwork": "Network",
+  "secOltFiber": "OLT & Fiber",
+  "secSms": "SMS",
+  "secInventory": "Inventory",
+  "secSystem": "System",
+  "headerSearch": "Find a client",
+  "headerSearchHint": "Type at least 2 letters of the name, ID, phone or PPPoE.",
+  "headerProfile": "Profile",
+  "pendingTitle": "Waiting for you",
+  "pendingNone": "Nothing waiting.",
+  "helpClients": "Search, filter by POP, package or status.",
+  "helpDue": "Who owes money, and how much, by POP.",
+  "helpApprovals": "Cash handovers and expenses waiting for an approver.",
+  "helpCollection": "Recharge clients and record cash here. Field cash stays in hand until handover.",
+  "helpResellerWallet": "Your balance and recharges.",
+  "helpExpiring": "Clients about to expire. Recharge them from here.",
+  "helpFund": "Ask for money or send it; the named person approves.",
+  "helpWallets": "Who holds how much fund and cash.",
+  "helpStaffMap": "Staff on duty and open tickets on the map.",
+  "helpHr": "Ask for an advance or leave, and see your history.",
+  "helpDuty": "Start and end your duty. Location is sent only while on duty.",
+  "helpTickets": "All support tickets, their status and who is on them.",
+  "helpOffers": "Jobs near you. Accept or decline before the time runs out.",
+  "helpAssign": "Pick a ticket and give it to a technician nearby.",
+  "helpChat": "Messages from clients in the app and portal. Reply here; they see it at once.",
+  "helpSales": "Scan an item, pick the client, take payment.",
+  "dashThisMonth": "This month",
+  "dashThisMonthHint": "Collection and income, with last month's collection",
+  "dashCollection": "Collection",
+  "dashIncome": "Income",
+  "dashLastMonth": "Last month (collection)",
+  "dashTotal": "Total",
+  "dashDaily": "Daily",
+  "dashDay": "Day {day}",
+  "dashByStatus": "Clients by status",
+  "dashAttention": "Needs attention",
+  "dashAllClear": "Nothing to look at now.",
+  "dashAdmin": "Admin",
+  "dashReseller": "Reseller",
+  "homeShortcuts": "Today's work",
+  "clientProfile": "Profile",
+  "clientContact": "Contact",
+  "clientDevice": "ONU / device",
+  "clientLineCheck": "No internet? Check",
+  "clientLineHint": "See if the line is up now",
+  "clientLineTitle": "Line check",
+  "clientGroupBilling": "Billing",
+  "clientGroupSupport": "Support",
+  "clientChange": "Change",
+  "@dashDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "languageShortEn": "EN",
+  "languageShortBn": "বাং",
+  "navTagline": "ISP Operations",
+  "refresh": "Refresh"
 }

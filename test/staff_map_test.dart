@@ -7,7 +7,7 @@ import 'package:mynet_staff/api/staff_map.dart';
 import 'package:mynet_staff/l10n/app_localizations.dart';
 import 'package:mynet_staff/state/providers.dart';
 import 'package:mynet_staff/state/stores.dart';
-import 'package:mynet_staff/ui/home_screen.dart';
+import 'package:mynet_staff/ui/features.dart';
 import 'package:mynet_staff/ui/staff_map_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -35,6 +35,10 @@ class StaffUser {
   bool can(String permission) =>
       isSuperAdmin || permissions.contains(permission);
 
+  /// STF-08: the web's `clients.recharge|billing.collect`; the ERP checks the
+  /// client's policy again.
+  bool get mayRecharge => can('clients.recharge') || can('billing.collect');
+
   factory StaffUser.fromJson(Object? raw) {
     final root = asMap(raw);
     final nested = root['user'] is Map;

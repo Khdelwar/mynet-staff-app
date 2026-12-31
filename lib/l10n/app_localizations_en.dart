@@ -119,9 +119,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabHome => 'Home';
 
   @override
-  String get tabAccount => 'Account';
-
-  @override
   String hello(String name) {
     return 'Hello, $name';
   }
@@ -146,25 +143,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourWork => 'Your work';
 
   @override
-  String get featureCollection => 'Bill collection';
+  String get featureCollection => 'Collections';
 
   @override
-  String get featureDueList => 'Due list';
+  String get featureDueList => 'Due collection';
 
   @override
   String get featureApprovals => 'Approvals';
 
   @override
-  String get featureTickets => 'Tickets';
+  String get featureTickets => 'Support Tickets';
 
   @override
-  String get featureClients => 'Clients';
+  String get featureClients => 'All Clients';
 
   @override
   String get featureChat => 'Support chat';
 
   @override
-  String get featureHr => 'Attendance, leave & advance';
+  String get featureHr => 'My advance / leave';
 
   @override
   String get comingSoon => 'Coming in the next update';
@@ -762,10 +759,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureExpiring => 'Expiring clients';
 
   @override
-  String get featureSales => 'Sell products';
+  String get featureSales => 'Sell / Scan';
 
   @override
-  String get featureWallet => 'Wallet';
+  String get featureWallet => 'My Wallet';
 
   @override
   String get workAdjustment => 'Package change';
@@ -1339,7 +1336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapShowAll => 'Show everyone';
 
   @override
-  String get featureStock => 'Stock';
+  String get featureStock => 'Inventory';
 
   @override
   String get stockHelp =>
@@ -1403,7 +1400,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockAllStatuses => 'All';
 
   @override
-  String get featureOlt => 'OLT';
+  String get featureOlt => 'OLT Monitor';
 
   @override
   String get oltHelp => 'The ERP\'s OLT pages. View only.';
@@ -1500,7 +1497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get oltNoClient => 'No client';
 
   @override
-  String get featureFiber => 'Fiber map';
+  String get featureFiber => 'Fiber & GIS';
 
   @override
   String get fiberHelp =>
@@ -1589,7 +1586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fiberPlanned => 'Planned';
 
   @override
-  String get featureFund => 'Fund request / send';
+  String get featureFund => 'Fund';
 
   @override
   String get fundNew => 'New';
@@ -1692,21 +1689,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeField => 'Field work';
-
-  @override
-  String get homeMoney => 'Money';
-
-  @override
-  String get homeCustomers => 'Customers';
-
-  @override
-  String get homeNetwork => 'Network and stock';
-
-  @override
-  String get homeOffice => 'Office';
-
-  @override
   String get ticketLine => 'Line details';
 
   @override
@@ -1741,9 +1723,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletStaffTotal => 'With all staff';
-
-  @override
-  String get walletAll => 'Everyone\'s wallet';
 
   @override
   String get walletCash => 'Cash in hand';
@@ -1791,7 +1770,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientDiscount => 'Discount';
 
   @override
-  String get clientDiscountHelp => 'Taken off the bill every time. Write 0 to stop it.';
+  String get clientDiscountHelp =>
+      'Taken off the bill every time. Write 0 to stop it.';
 
   @override
   String get clientNote => 'Note';
@@ -1848,4 +1828,213 @@ class AppLocalizationsEn extends AppLocalizations {
   String clientChangesLeft(String count) {
     return 'Changes left this month: $count';
   }
+
+  @override
+  String get navSearch => 'Search menu…';
+
+  @override
+  String get navSearchNone => 'Nothing in the menu matches.';
+
+  @override
+  String get navOpen => 'Menu';
+
+  @override
+  String get navClose => 'Close menu';
+
+  @override
+  String get navWallets => 'Wallets';
+
+  @override
+  String get secOverview => 'Overview';
+
+  @override
+  String get secApprovals => 'Approvals';
+
+  @override
+  String get secCustomers => 'Customers';
+
+  @override
+  String get secBilling => 'Billing';
+
+  @override
+  String get secResellers => 'Resellers';
+
+  @override
+  String get secAccounts => 'Accounts';
+
+  @override
+  String get secHr => 'HR Management';
+
+  @override
+  String get secTickets => 'Tickets';
+
+  @override
+  String get secNetwork => 'Network';
+
+  @override
+  String get secOltFiber => 'OLT & Fiber';
+
+  @override
+  String get secSms => 'SMS';
+
+  @override
+  String get secInventory => 'Inventory';
+
+  @override
+  String get secSystem => 'System';
+
+  @override
+  String get headerSearch => 'Find a client';
+
+  @override
+  String get headerSearchHint =>
+      'Type at least 2 letters of the name, ID, phone or PPPoE.';
+
+  @override
+  String get headerProfile => 'Profile';
+
+  @override
+  String get pendingTitle => 'Waiting for you';
+
+  @override
+  String get pendingNone => 'Nothing waiting.';
+
+  @override
+  String get helpClients => 'Search, filter by POP, package or status.';
+
+  @override
+  String get helpDue => 'Who owes money, and how much, by POP.';
+
+  @override
+  String get helpApprovals =>
+      'Cash handovers and expenses waiting for an approver.';
+
+  @override
+  String get helpCollection =>
+      'Recharge clients and record cash here. Field cash stays in hand until handover.';
+
+  @override
+  String get helpResellerWallet => 'Your balance and recharges.';
+
+  @override
+  String get helpExpiring =>
+      'Clients about to expire. Recharge them from here.';
+
+  @override
+  String get helpFund => 'Ask for money or send it; the named person approves.';
+
+  @override
+  String get helpWallets => 'Who holds how much fund and cash.';
+
+  @override
+  String get helpStaffMap => 'Staff on duty and open tickets on the map.';
+
+  @override
+  String get helpHr => 'Ask for an advance or leave, and see your history.';
+
+  @override
+  String get helpDuty =>
+      'Start and end your duty. Location is sent only while on duty.';
+
+  @override
+  String get helpTickets =>
+      'All support tickets, their status and who is on them.';
+
+  @override
+  String get helpOffers =>
+      'Jobs near you. Accept or decline before the time runs out.';
+
+  @override
+  String get helpAssign => 'Pick a ticket and give it to a technician nearby.';
+
+  @override
+  String get helpChat =>
+      'Messages from clients in the app and portal. Reply here; they see it at once.';
+
+  @override
+  String get helpSales => 'Scan an item, pick the client, take payment.';
+
+  @override
+  String get dashThisMonth => 'This month';
+
+  @override
+  String get dashThisMonthHint =>
+      'Collection and income, with last month\'s collection';
+
+  @override
+  String get dashCollection => 'Collection';
+
+  @override
+  String get dashIncome => 'Income';
+
+  @override
+  String get dashLastMonth => 'Last month (collection)';
+
+  @override
+  String get dashTotal => 'Total';
+
+  @override
+  String get dashDaily => 'Daily';
+
+  @override
+  String dashDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get dashByStatus => 'Clients by status';
+
+  @override
+  String get dashAttention => 'Needs attention';
+
+  @override
+  String get dashAllClear => 'Nothing to look at now.';
+
+  @override
+  String get dashAdmin => 'Admin';
+
+  @override
+  String get dashReseller => 'Reseller';
+
+  @override
+  String get homeShortcuts => 'Today\'s work';
+
+  @override
+  String get clientProfile => 'Profile';
+
+  @override
+  String get clientContact => 'Contact';
+
+  @override
+  String get clientDevice => 'ONU / device';
+
+  @override
+  String get clientLineCheck => 'No internet? Check';
+
+  @override
+  String get clientLineHint => 'See if the line is up now';
+
+  @override
+  String get clientLineTitle => 'Line check';
+
+  @override
+  String get clientGroupBilling => 'Billing';
+
+  @override
+  String get clientGroupSupport => 'Support';
+
+  @override
+  String get clientChange => 'Change';
+
+  @override
+  String get languageShortEn => 'EN';
+
+  @override
+  String get languageShortBn => 'বাং';
+
+  @override
+  String get navTagline => 'ISP Operations';
+
+  @override
+  String get refresh => 'Refresh';
 }

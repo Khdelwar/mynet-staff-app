@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'collection_screen.dart';
 import 'common.dart';
+import 'erp_shell.dart';
 import 'note_photo.dart';
 
 /// Handovers sent to this user as owner (R3) and other people's expenses
@@ -166,14 +167,15 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureApprovals)),
+    return ErpScaffold(
+      pageId: 'approvals',
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
           key: const ValueKey('approvals'),
           padding: const EdgeInsets.all(16),
           children: [
+            const PageHead('approvals'),
             if (_error != null)
               MessageBanner(
                 errorText(l, _error!, l.errGeneric),
@@ -187,8 +189,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             else if (_handovers.isEmpty && _expenses.isEmpty)
               MessageBanner(l.approvalsEmpty)
             else ...[
-              if (_handovers.isNotEmpty)
-                SectionLabel(l.approvalsHandovers),
+              if (_handovers.isNotEmpty) SectionLabel(l.approvalsHandovers),
               for (final item in _handovers)
                 Card(
                   key: ValueKey('handover-${item.id}'),

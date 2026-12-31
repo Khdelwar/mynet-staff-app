@@ -6,6 +6,8 @@ import '../api/tickets.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import 'common.dart';
+import 'erp_shell.dart';
+import 'theme.dart';
 import 'ticket_detail_screen.dart';
 import 'ticket_labels.dart';
 
@@ -88,105 +90,107 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.featureTickets)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: TextField(
-              key: const ValueKey('ticket-search'),
-              controller: _search,
-              decoration: InputDecoration(
-                labelText: l.ticketsSearch,
-                suffixIcon: IconButton(
-                  onPressed: () => _load(reset: true),
-                  icon: const Icon(Icons.search),
+    return ErpScaffold(
+      pageId: 'tickets',
+      body: RefreshIndicator(
+        onRefresh: () => _load(reset: true),
+        child: ListView(
+          key: const ValueKey('tickets'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            const PageHead('tickets'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SegmentTabs<String>(
+                      keyPrefix: 'status',
+                      tabs: [
+                        ('active', l.ticketsActive, null),
+                        ('done', l.ticketsDone, null),
+                        ('all', l.ticketsAny, null),
+                      ],
+                      selected: _status,
+                      onSelected: _setStatus,
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      key: const ValueKey('ticket-search'),
+                      controller: _search,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: l.ticketsSearch,
+                        suffixIcon: IconButton(
+                          onPressed: () => _load(reset: true),
+                          icon: const Icon(Icons.search),
+                        ),
+                      ),
+                      onSubmitted: (_) => _load(reset: true),
+                    ),
+                    if (_canSeeAll) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          key: const ValueKey('scope-all'),
+                          label: Text(
+                            _scope == 'all' ? l.ticketsAll : l.ticketsMine,
+                          ),
+                          selected: _scope == 'all',
+                          onSelected: (_) {
+                            setState(
+                              () => _scope = _scope == 'all' ? 'mine' : 'all',
+                            );
+                            _load(reset: true);
+                          },
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              onSubmitted: (_) => _load(reset: true),
             ),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                for (final status in const ['active', 'done', 'all'])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      label: Text(
-                        status == 'active'
-                            ? l.ticketsActive
-                            : status == 'done'
-                            ? l.ticketsDone
-                            : l.ticketsAny,
-                      ),
-                      selected: _status == status,
-                      onSelected: (_) => _setStatus(status),
-                    ),
-                  ),
-                if (_canSeeAll)
-                  FilterChip(
-                    key: const ValueKey('scope-all'),
-                    label: Text(_scope == 'all' ? l.ticketsAll : l.ticketsMine),
-                    selected: _scope == 'all',
-                    onSelected: (_) {
-                      setState(() => _scope = _scope == 'all' ? 'mine' : 'all');
-                      _load(reset: true);
-                    },
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => _load(reset: true),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+            if (_error != null)
+              MessageBanner(
+                errorText(l, _error!, l.errGeneric),
+                tone: BannerTone.error,
+              ),
+            if (_tickets.isEmpty && !_loading && _error == null)
+              MessageBanner(l.ticketsEmpty),
+            if (_tickets.isNotEmpty)
+              Panel(
                 children: [
-                  if (_error != null)
-                    MessageBanner(
-                      errorText(l, _error!, l.errGeneric),
-                      tone: BannerTone.error,
-                    ),
-                  if (_tickets.isEmpty && !_loading)
-                    MessageBanner(l.ticketsEmpty),
                   for (final ticket in _tickets)
-                    Card(
+                    InkWell(
                       key: ValueKey('ticket-${ticket.id}'),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: InkWell(
-                        onTap: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  TicketDetailScreen(ticketId: ticket.id),
-                            ),
-                          );
-                          if (mounted) _load(reset: true);
-                        },
-                        child: _TicketRow(ticket: ticket),
-                      ),
-                    ),
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  if (!_loading && _page < _lastPage)
-                    OutlinedButton(
-                      onPressed: () => _load(reset: false),
-                      child: Text(l.loadMore),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                TicketDetailScreen(ticketId: ticket.id),
+                          ),
+                        );
+                        if (mounted) _load(reset: true);
+                      },
+                      child: _TicketRow(ticket: ticket),
                     ),
                 ],
               ),
-            ),
-          ),
-        ],
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            if (!_loading && _page < _lastPage)
+              OutlinedButton(
+                onPressed: () => _load(reset: false),
+                child: Text(l.loadMore),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -198,10 +202,12 @@ class _TicketRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final client = [
-      ticket.client?.name,
-      ticket.client?.code,
+    final text = Theme.of(context).textTheme;
+    final client = ticket.client;
+    final about = [
+      client?.name,
+      client?.code,
+      client?.phone,
     ].whereType<String>().join(' · ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
@@ -211,20 +217,18 @@ class _TicketRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(ticket.subject, style: theme.textTheme.titleMedium),
-                if (client.isNotEmpty) ...[
+                Text('#${ticket.id}', style: monoStyle(context)),
+                Text(ticket.subject, style: text.titleMedium),
+                if (about.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(client, style: theme.textTheme.bodyMedium),
+                  Text(about, style: text.bodySmall),
                 ],
                 const SizedBox(height: 8),
                 TicketBadges(ticket: ticket),
               ],
             ),
           ),
-          Icon(
-            Icons.chevron_right,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          const Icon(Icons.chevron_right, color: ErpColors.slate400),
         ],
       ),
     );
