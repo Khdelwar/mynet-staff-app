@@ -514,13 +514,96 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
     }
   }
 
-  void _push(Widget page) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  /// One of the app's own pages over the ERP page, with the bar still under it.
+  void _push(Widget page) => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ColoredBox(
+          color: Colors.white,
+          child: Column(
+            children: [
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: page,
+                ),
+              ),
+              Material(
+                color: Colors.white,
+                child: SafeArea(
+                  top: false,
+                  child: Consumer(
+                    builder: (context, ref, _) =>
+                        _bar(context, ref, above: true),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// The bar's buttons. [above]: it sits under one of the app's own pages,
+  /// which a button leaves first, so pages never pile up.
+  Widget _bar(BuildContext context, WidgetRef ref, {bool above = false}) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(authProvider.select((a) => a.user));
+    final duty = ref.watch(dutyProvider);
+    final (dutyLabel, dutyColor) = !duty.onDuty
+        ? (l.featureDuty, null)
+        : duty.noLocation
+        ? (l.barNoLocation, ErpColors.rose600)
+        : (l.barOnDuty, ErpColors.accent700);
+    bool may(String id) =>
+        user != null && (featureById(id)?.allowed(user) ?? false);
+    VoidCallback go(VoidCallback then) => () {
+      if (above) Navigator.of(context).popUntil((route) => route.isFirst);
+      then();
+    };
+    return _PhoneBar(
+      items: [
+        (
+          'back',
+          Icons.arrow_back,
+          l.back,
+          null,
+          above
+              ? () => Navigator.of(context).pop()
+              : () => unawaited(_back(leave: false)),
+        ),
+        ('home', Icons.home_outlined, l.tabHome, null, go(_goHome)),
+        if (may('duty'))
+          (
+            'duty',
+            Icons.my_location_outlined,
+            dutyLabel,
+            dutyColor,
+            go(() => _push(const DutyScreen())),
+          ),
+        if (may('offers'))
+          (
+            'offers',
+            Icons.notifications_active_outlined,
+            l.featureOffers,
+            null,
+            go(() => _push(const OffersScreen())),
+          ),
+        (
+          'app',
+          Icons.phone_android,
+          l.webApp,
+          null,
+          go(() => _push(const AccountScreen())),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final user = ref.watch(authProvider.select((a) => a.user));
     ref.listen(localeProvider, (_, next) {
       // Changed in the app's own settings: the ERP page follows.
       if (next.languageCode == _pageLang) return;
@@ -540,14 +623,6 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
         unawaited(_web.loadRequest(Uri.parse('$_server$path')));
       }
     });
-    final duty = ref.watch(dutyProvider);
-    final (dutyLabel, dutyColor) = !duty.onDuty
-        ? (l.featureDuty, null)
-        : duty.noLocation
-        ? (l.barNoLocation, ErpColors.rose600)
-        : (l.barOnDuty, ErpColors.accent700);
-    bool may(String id) =>
-        user != null && (featureById(id)?.allowed(user) ?? false);
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return PopScope(
@@ -555,72 +630,43 @@ class _ErpWebScreenState extends ConsumerState<ErpWebScreen> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) unawaited(_back(leave: true));
       },
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: WebViewWidget(controller: _web)),
-                    if (_error != null)
-                      Positioned.fill(
-                        child: _Problem(
-                          text: _error!,
-                          onRetry: () => _open(_wanted),
+      // No AppBar here to say it: the phone's status bar is white, as the page.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: WebViewWidget(controller: _web)),
+                      if (_error != null)
+                        Positioned.fill(
+                          child: _Problem(
+                            text: _error!,
+                            onRetry: () => _open(_wanted),
+                          ),
                         ),
-                      ),
-                    if (_progress < 100)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 0,
-                        child: LinearProgressIndicator(
-                          value: _progress / 100,
-                          minHeight: 3,
+                      if (_progress < 100)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          child: LinearProgressIndicator(
+                            value: _progress / 100,
+                            minHeight: 3,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (!typing)
-                _PhoneBar(
-                  items: [
-                    (
-                      'back',
-                      Icons.arrow_back,
-                      l.back,
-                      null,
-                      () => unawaited(_back(leave: false)),
-                    ),
-                    ('home', Icons.home_outlined, l.tabHome, null, _goHome),
-                    if (may('duty'))
-                      (
-                        'duty',
-                        Icons.my_location_outlined,
-                        dutyLabel,
-                        dutyColor,
-                        () => _push(const DutyScreen()),
-                      ),
-                    if (may('offers'))
-                      (
-                        'offers',
-                        Icons.notifications_active_outlined,
-                        l.featureOffers,
-                        null,
-                        () => _push(const OffersScreen()),
-                      ),
-                    (
-                      'app',
-                      Icons.phone_android,
-                      l.webApp,
-                      null,
-                      () => _push(const AccountScreen()),
-                    ),
-                  ],
-                ),
-            ],
+                if (!typing) _bar(context, ref),
+              ],
+            ),
           ),
         ),
       ),

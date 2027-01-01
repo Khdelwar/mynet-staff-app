@@ -433,6 +433,20 @@ void main() {
     await _settle(tester);
     await _tap(tester, 'bar-app');
     expect(find.byType(AccountScreen), findsOneWidget);
+
+    // The bar stays under the app's own pages, and a button swaps the page.
+    await _tap(tester, 'bar-duty');
+    expect(find.byType(DutyScreen), findsOneWidget);
+    expect(find.byType(AccountScreen, skipOffstage: false), findsNothing);
+    await _tap(tester, 'bar-back');
+    expect(find.byType(DutyScreen), findsNothing);
+    expect(app.web.backs, 1);
+    await _tap(tester, 'bar-app');
+    app.web.shows('$_erp/clients');
+    final loads = app.web.loads.length;
+    await _tap(tester, 'bar-home');
+    expect(find.byType(AccountScreen), findsNothing);
+    expect(app.web.loads.length, loads + 1);
   });
 
   testWidgets('a technician has the job offers button', (tester) async {
