@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import '../config.dart';
+import '../web/erp_links.dart';
 import 'chats.dart';
 import 'client_work.dart';
 import 'clients.dart';
@@ -842,13 +843,34 @@ class StaffApi {
   Future<void> cancelFundRequest(int id) =>
       _send('POST', '/fund-requests/$id/cancel');
 
-  /// Loads a note photo when the public URL refuses an unauthenticated GET.
+  /// A file address from the ERP as a full one. A relative address is below
+  /// the ERP's own address, not below the API.
+  Uri? _fileUri(String url) {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null || uri.hasScheme) return uri;
+    final server = _dio.options.baseUrl.replaceFirst(
+      RegExp(r'/api/staff/v1/?$'),
+      '',
+    );
+    if (uri.hasAuthority) return Uri.tryParse(server)?.resolveUri(uri);
+    final path = url.trim();
+    return Uri.tryParse(
+      path.startsWith('/') ? '$server$path' : '$server/$path',
+    );
+  }
+
+  /// Loads a file of the ERP (note photo, receipt, payslip PDF). The login
+  /// token goes only to the ERP itself; any other address is loaded without
+  /// it. On a redirect to another server Dart's HTTP client drops the token
+  /// (test/token_host_test.dart).
   /// A 401 here is the file, not the session, so it does not sign the staff out.
   Future<Uint8List> authorizedBytes(String url) async {
-    final sent = token;
+    final uri = _fileUri(url);
+    if (uri == null) throw ApiException(200, '', path: url);
+    final sent = isSameServer(_dio.options.baseUrl, uri) ? token : null;
     try {
       final res = await _dio.get<List<int>>(
-        url,
+        uri.toString(),
         options: Options(
           responseType: ResponseType.bytes,
           headers: {

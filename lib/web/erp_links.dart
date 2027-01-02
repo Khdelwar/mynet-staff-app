@@ -35,17 +35,23 @@ final _fileWords = RegExp(
 
 const _signInPaths = {'', '/', '/login', '/two-factor-challenge'};
 
+/// True when [uri] has the scheme, host and port of [server]. Compared as
+/// parsed parts, so `https://host.other.example` and `https://user@host` are
+/// not [server]. Only such an address may get the login token.
+bool isSameServer(String server, Uri uri) {
+  final base = Uri.parse(server);
+  return base.host.isNotEmpty &&
+      uri.userInfo.isEmpty &&
+      uri.scheme == base.scheme &&
+      uri.host.toLowerCase() == base.host.toLowerCase() &&
+      uri.port == base.port;
+}
+
 /// The path below [server] (`https://host` or `https://host/erp`), or null
 /// when [uri] is not a page of that ERP.
 String? erpPath(String server, Uri uri) {
-  final base = Uri.parse(server);
-  if (uri.scheme != 'https' ||
-      uri.userInfo.isNotEmpty ||
-      uri.host.toLowerCase() != base.host.toLowerCase() ||
-      uri.port != base.port) {
-    return null;
-  }
-  final root = base.path;
+  if (uri.scheme != 'https' || !isSameServer(server, uri)) return null;
+  final root = Uri.parse(server).path;
   if (root.isEmpty) return uri.path;
   if (uri.path == root) return '';
   return uri.path.startsWith('$root/') ? uri.path.substring(root.length) : null;
